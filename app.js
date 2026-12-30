@@ -22,11 +22,6 @@
   const links = [];
   links.push(`<a class="pill-link primary" id="view-all" href="#publications">查看全部成果 ↓</a>`);
   links.push(`<a class="pill-link" href="#games">试玩小游戏 →</a>`);
-  if (p.orcid) {
-    links.push(
-      `<a class="pill-link" href="https://orcid.org/${encodeURIComponent(p.orcid)}" target="_blank" rel="noopener noreferrer">ORCID · ${escapeHtml(p.orcid)} ↗</a>`
-    );
-  }
   if (p.github) {
     links.push(
       `<a class="pill-link" href="${escapeHtml(p.github)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`
