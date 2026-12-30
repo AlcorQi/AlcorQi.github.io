@@ -242,6 +242,17 @@ window.PORTFOLIO_DATA = {
       previewType: "catch",
     },
     {
+      id: "dango-60",
+      orientation: "竖屏",
+      title: "六十秒团子",
+      subtitle: "限时三消 · 一分钟一局",
+      href: "./games/dango-60/index.html",
+      badge: "新作 · 单手能玩",
+      tech: ["60 秒限时", "30 关闯关", "自动存档"],
+      desc: "拖一下换个位，三个连成一线就消掉。连四个清一排，连五个清全场同款，消得够快还会开锅，得分翻倍。每天有一局，所有人开局都一样。",
+      previewType: "dango",
+    },
+    {
       id: "deep-dive",
       orientation: "竖屏",
       controls: "虚拟摇杆",

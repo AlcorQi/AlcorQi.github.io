@@ -211,6 +211,11 @@
         <span class="preview-badge">${escapeHtml(game.badge)}</span>
       </div>`;
     }
+    if (game.previewType === "dango") {
+      return `<div class="game-preview" style="background: #1c5a63 url('./games/dango-60/cover.jpg') center 45% / cover">
+        <span class="preview-badge">${escapeHtml(game.badge)}</span>
+      </div>`;
+    }
     if (game.previewType === "dive") {
       return `<div class="game-preview" style="background: #2f97c0 url('./games/deep-dive/cover.svg') center / cover">
         <span class="preview-badge">${escapeHtml(game.badge)}</span>
