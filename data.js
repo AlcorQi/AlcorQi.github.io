@@ -198,17 +198,20 @@ window.PORTFOLIO_DATA = {
   games: [
     {
       id: "home-for-dinner",
+      orientation: "横屏",
+      controls: "虚拟摇杆",
       title: "回家吃饭",
       subtitle: "剧情潜行 · 五层 · 两个结局",
       href: "./games/home-for-dinner/index.html",
       badge: "主打新作 · 建议戴耳机",
-      tech: ["三楼起 2D → 3D", "全篇可玩", "支持触控", "自动存档"],
+      tech: ["三楼起 2D → 3D", "全篇可玩", "自动存档"],
       desc: "傍晚六点十分，老楼停了电，楼上有人喊你回家吃饭。你很小，大人都大得不成比例，而且没有脸。一楼的门房看不见你，但他听得见；二楼的老师听不见，但她一直在看。前两层是横版 2D，上到三楼镜头一转，画面变成 3D。",
       previewType: "dinner",
       featured: true,
     },
     {
       id: "infinite-defense",
+      orientation: "横屏",
       title: "无限塔防 · 六境远征",
       subtitle: "无尽防守 · 随机强化",
       href: "./games/infinite-defense/index.html",
@@ -219,6 +222,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "kernel-panic",
+      orientation: "横屏",
       title: "内核危机 · Kernel Panic",
       subtitle: "你来当操作系统",
       href: "./games/kernel-panic/index.html",
@@ -229,16 +233,19 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "deep-dive",
+      orientation: "竖屏",
+      controls: "虚拟摇杆",
       title: "深海下潜 · Deep Dive",
       subtitle: "轻松休闲 · 收集养成",
       href: "./games/deep-dive/index.html",
       badge: "新作 · 一根手指就能玩",
-      tech: ["Canvas 2D", "支持触控", "自动存档"],
+      tech: ["Canvas 2D", "自动存档"],
       desc: "和猫船长一起开潜艇下潜，抓鱼捡宝，在氧气用完前回到水面。卖掉收获升级潜艇，遇到的新鱼会住进你的水族馆。",
       previewType: "dive",
     },
     {
       id: "shadow-alibi",
+      orientation: "竖屏",
       title: "影子证词 · The Alibi",
       subtitle: "反向侦探推理策略",
       href: "./games/shadow-alibi/index.html",
@@ -250,6 +257,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "xiangqi",
+      orientation: "竖屏",
       title: "中国象棋 · Xiangqi",
       subtitle: "本地双人 & 三档 AI 对弈",
       href: "./games/xiangqi/index.html",
@@ -261,6 +269,8 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "zombie-vs-plant",
+      orientation: "横屏",
+      controls: "虚拟按键",
       title: "僵尸大战植物 · Reverse PVZ",
       subtitle: "大一纯手写 C++ / EasyX → Web Canvas 移植",
       href: "./games/zombie-vs-plant/index.html",

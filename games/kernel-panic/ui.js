@@ -351,6 +351,7 @@ function show(title, body, buttons) {
     const b = modal.querySelector('.row').appendChild(el('button', cls ?? '', label))
     b.onclick = () => { modal.close(); action?.() }
   }
+  if (title === '内核危机' || title === '已暂停') window.gameScreen?.addLandscapeButton(modal.querySelector('.row'))
   if (!modal.open) modal.showModal()
   modal.querySelector('.primary')?.focus()
   document.body.classList.add('paused')

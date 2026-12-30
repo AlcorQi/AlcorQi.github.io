@@ -250,3 +250,37 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   body.immersive .hud-panel > :not(.stats-grid) { display:none }
   body.immersive #touch, body.immersive #helm { filter:drop-shadow(0 1px 4px #0006) }
 }
+
+/* Landscape is always optional. Keep the original controls in landscape. */
+@media (orientation:portrait) {
+  .home .prefs:has(.landscape-play) .ordinary-full { display:none }
+  .home .prefs button.landscape-play { color:#ffe3a2; border-color:#be9b55; background:#394238; white-space:nowrap }
+  #modal.win .landscape-play { background:#d7edf0; color:#103b5a }
+}
+@media (orientation:landscape) {
+  body[data-game] button.landscape-play { display:none }
+  body[data-game="kernel-panic"].expanded button.landscape-play { display:block }
+}
+dialog.turn-guide {
+  --turn-accent:#ffd278; --turn-bg:#161b1a;
+  box-sizing:border-box; width:min(348px,90vw); max-height:90dvh; overflow:auto; margin:auto;
+  border:1px solid #ffe6a838; padding:28px 22px 16px; border-radius:24px;
+  background:radial-gradient(ellipse at 50% 0%,#ffc3541f,transparent 58%),var(--turn-bg);
+  color:#fff7e7; box-shadow:0 20px 75px #0008; text-align:center; font:15px/1.6 system-ui,sans-serif;
+}
+.turn-guide::backdrop { background:#060e14ac; backdrop-filter:blur(7px) }
+[data-game="zombie-vs-plant"] .turn-guide {
+  --turn-accent:#93eda6; --turn-bg:#0c2920;
+  background:radial-gradient(ellipse at 50% 0%,#91eea72b,transparent 58%),var(--turn-bg);
+}
+.turn-guide svg, .turn-guide small { color:var(--turn-accent) }
+.turn-guide small { display:block; font-weight:600; letter-spacing:.16em }
+.turn-guide h2 { margin:8px 0; font-size:23px; color:inherit }
+.turn-guide p { margin:0 0 22px; color:#d3dad5; font-size:14px }
+.turn-guide button { display:block; width:100%; min-height:48px; padding:8px; border:0; background:transparent; color:#dde5de; font:600 15px system-ui; border-radius:13px; cursor:pointer }
+.turn-guide button:first-of-type { background:var(--turn-accent); color:#13201d; margin-bottom:4px }
+.turn-guide button:focus-visible { outline:2px solid white; outline-offset:3px }
+@media (prefers-reduced-motion:no-preference) {
+  .turn-device { transform-origin:46px 47px; animation:turn-phone 1.8s ease-in-out 2 }
+  @keyframes turn-phone { 0%,15% { transform:rotate(-90deg) } 70%,100% { transform:rotate(0) } }
+}

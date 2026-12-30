@@ -131,7 +131,7 @@ export function title() {
   state.mode = 'title'
   $('hint').textContent = $('radio').textContent = $('voice').textContent = ''
   show(`<h1>回家吃饭</h1><p>傍晚六点十分，楼里停了电。<br>楼上有人喊你。</p>
-    <p class="small">从一楼走到顶楼，有两个结局。建议戴耳机${innerHeight > innerWidth && touching ? '，手机横过来玩' : ''}。<br>有压抑和被追赶的场面，四楼有隔着门听到争吵的情节。没有血腥和突然的惊吓。</p>`,
+    <p class="small">从一楼走到顶楼，有两个结局。建议戴耳机。<br>有压抑和被追赶的场面，四楼有隔着门听到争吵的情节。没有血腥和突然的惊吓。</p>`,
   [...(started() ? [[`继续　${NAMES[mem.storey]}`, () => begin(mem.at, mem.storey), true]] : []), [started() ? '从头开始' : '开始', () => begin(0, 1), !started()],
     ...[2, 3, 4, 5].filter(n => (mem['cleared' + (n > 2 ? n - 1 : '')] || skip >= n) && !(mem.storey === n && mem.at === 0)).map(n => ['去' + NAMES[n], () => begin(0, n)]), soundButton()])
 }

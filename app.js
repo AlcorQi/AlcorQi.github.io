@@ -265,6 +265,11 @@
           <div class="game-tech">
             ${g.tech.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("")}
           </div>
+          <div class="game-devices" aria-label="手机游玩建议">
+            <span><i class="phone-icon ${g.orientation === '横屏' ? 'wide' : ''}" aria-hidden="true"></i>推荐${escapeHtml(g.orientation)}</span>
+            ${g.controls ? `<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8q4 0 5 6l1 5q-1 5-6-1H8q-5 6-6 1l1-5q1-6 5-6ZM6 11h4m-2-2v4m7-1h.1M18 10h.1"/></svg>支持${escapeHtml(g.controls)}</span>` : ""}
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg>支持全屏</span>
+          </div>
           <div class="game-actions">
             <a class="play-btn" href="${escapeHtml(g.href)}">立即在线游玩 →</a>
             <a class="ext-btn" href="${escapeHtml(g.href)}" target="_blank" rel="noopener noreferrer" title="在新标签页打开" aria-label="在新标签页打开 ${escapeHtml(g.title)}">↗</a>

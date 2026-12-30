@@ -247,7 +247,8 @@ function home(){
  const extras=document.createElement('div');extras.className='prefs';body.append(extras)
  button(extras,'新手教学',tutorial)
  button(extras,'存档管理',archive)
- button(extras,'切换全屏',full)
+ button(extras,'切换全屏',full,'ordinary-full')
+ window.gameScreen?.addLandscapeButton(extras)
  const books=document.createElement('div')
  books.className='books';body.append(books)
  tabs.forEach((_,i)=>button(books,tabName(i)+(i===0&&available(profile)?' · '+available(profile):''),()=>{
