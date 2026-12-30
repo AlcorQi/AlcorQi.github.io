@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#04384f">
+<title>一网打尽</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23056d95'/%3E%3Cellipse cx='14' cy='16' rx='9' ry='6' fill='%23ff8420'/%3E%3Cpath d='M22 16l7-5v10z' fill='%23ffb457'/%3E%3Cpath d='M12 10.6q3 5.4 0 10.8' stroke='white' stroke-width='3' fill='none'/%3E%3Ccircle cx='9' cy='15' r='1.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-game="big-catch">
+<div id="stage">
+  <canvas id="view" aria-label="海底：点哪里，炮就打哪里"></canvas>
+  <div id="hud" hidden>
+    <div class="purse" id="purse"><b id="coins">0</b></div>
+    <div class="job" id="job"><div class="dial" id="job-dial"><span id="job-face"></span></div><div><span id="job-text"></span><em><i id="job-num"></i><i id="job-pay"></i></em></div></div>
+    <div class="boss" id="boss" hidden><span id="boss-face"></span><div><i><u id="boss-lag"></u><u id="boss-bar"></u></i><em id="boss-tip"></em></div></div>
+    <nav>
+      <button id="b-book" aria-label="图鉴" title="图鉴"></button>
+      <button id="b-full" aria-label="全屏" title="全屏"></button>
+      <button id="b-menu" aria-label="暂停和设置" title="暂停和设置"></button>
+    </nav>
+    <div class="gun">
+      <button id="less" aria-label="换小一档的炮"></button>
+      <div class="plate"><div id="pips" aria-hidden="true"></div><span id="cost"></span></div>
+      <button id="more" aria-label="换大一档的炮"></button>
+    </div>
+    <button id="laser" aria-label="激光"></button>
+  </div>
+  <div id="say" role="status"></div>
+  <section id="panel" hidden></section>
+</div>
+<script type="module" src="./ui.js"></script>
+</body>
+</html>

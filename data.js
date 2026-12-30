@@ -231,6 +231,17 @@ window.PORTFOLIO_DATA = {
       previewType: "kernel",
     },
     {
+      id: "big-catch",
+      orientation: "横屏",
+      title: "一网打尽",
+      subtitle: "横屏捕鱼 · 开炮赚金币",
+      href: "./games/big-catch/index.html",
+      badge: "新作 · 上手就会",
+      tech: ["WebGL2 立体鱼群", "7 门炮", "自动存档"],
+      desc: "开炮花金币，捕到鱼赚回来，攒够了换更大的炮。鱼潮一来换一片海，激光充满就能横扫全场，深海巨章也会不请自来。",
+      previewType: "catch",
+    },
+    {
       id: "deep-dive",
       orientation: "竖屏",
       controls: "虚拟摇杆",

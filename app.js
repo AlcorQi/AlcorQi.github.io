@@ -206,6 +206,11 @@
         <span class="preview-badge">${escapeHtml(game.badge)}</span>
       </div>`;
     }
+    if (game.previewType === "catch") {
+      return `<div class="game-preview" style="background: #1d6d8f url('./games/big-catch/cover.jpg') center 42% / cover">
+        <span class="preview-badge">${escapeHtml(game.badge)}</span>
+      </div>`;
+    }
     if (game.previewType === "dive") {
       return `<div class="game-preview" style="background: #2f97c0 url('./games/deep-dive/cover.svg') center / cover">
         <span class="preview-badge">${escapeHtml(game.badge)}</span>

@@ -1008,6 +1008,11 @@ button { font: inherit; cursor: pointer; }
   .featured .game-body { justify-content: center; padding: 28px; }
   .featured .game-title { font-size: 28px; }
   .featured .game-desc { flex: none; font-size: 15px; line-height: 1.8; margin-bottom: 20px; }
+  /* 第一张占整行，后面剩单数时，最后一张也横过来占整行，不留空位 */
+  .game-card:last-child:nth-child(even) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-card:last-child:nth-child(even) .game-preview { height: auto; min-height: 240px; border-bottom: 0; border-right: 1px solid var(--border); }
+  .game-card:last-child:nth-child(even) .game-body { justify-content: center; }
+  .game-card:last-child:nth-child(even) .game-desc { flex: none; }
 }
 @media (max-width: 720px) {
   .featured .game-preview { height: 200px; }
