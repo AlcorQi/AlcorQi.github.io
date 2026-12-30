@@ -209,12 +209,12 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "infinite-defense",
-      title: "无限塔防 · 五境远征",
+      title: "无限塔防 · 六境远征",
       subtitle: "无尽防守 · 随机强化",
       href: "./games/infinite-defense/index.html",
       badge: "新作 · 支持触控",
-      tech: ["12 条进化路线", "6 位首领", "自动存档"],
-      desc: "在五张地图上搭配六种塔，每五波迎战首领。用星辉解锁天赋，在远征手册中查看十二种进化武器、成就与战绩。",
+      tech: ["16 条进化路线", "6 位首领", "自动存档"],
+      desc: "在六张地图上搭配八种防御塔，触发感电、沸腾等元素反应。试试每日远征、90 秒潮汐生存和六王接力。",
       previewType: "defense",
     },
     {

@@ -63,7 +63,7 @@ export function journal(modal,p,tab,back,commit,button){
  function achievements(){
   leaf.innerHTML='<p>已获得 '+unlocked(p).filter(Boolean).length+' / '+medals.length+' 枚勋章</p><div class="entries">'+medals.map(([name,desc,target,fn],i)=>{
    const n=Math.min(target,fn(p))
-   return '<article class="'+(n===target?'won':'pending')+'">'+seal([6,0,7,1,4,2,5,7,3,8][i])+'<div><b>'+name+'</b> <em>'+(n===target?'已达成':n+' / '+target)+'</em><small>'+desc+'</small><progress value="'+n+'" max="'+target+'"></progress></div></article>'
+   return '<article class="'+(n===target?'won':'pending')+'">'+seal([6,0,7,1,4,2,5,7,3,8,6,5,7,1][i])+'<div><b>'+name+'</b> <em>'+(n===target?'已达成':n+' / '+target)+'</em><small>'+desc+'</small><progress value="'+n+'" max="'+target+'"></progress></div></article>'
   }).join('')+'</div>'
  }
  function guide(){

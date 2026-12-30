@@ -2,12 +2,14 @@ import {profileKey,loadProfile,applyTalents,record,unlocked,medals,available} fr
 import {tabs,tabName,journal} from './journal.js'
 import {regions,difficulties,terrain} from './maps.js'
 import {foes,bosses,bossAt,reactions} from "./bestiary.js"
-import {practice,Run,types,pads,waveSize,kindAt,branches,perks,tiers} from './engine.js'
-import {slot,snapshot,restore} from './save.js'
+import {challenge,challenges,dateSeed,rating,frostDuration,frostCooldown,practice,Run,types,pads,waveSize,kindAt,branches,perks,tiers} from './engine.js'
+import {slots,imported,snapshot,restore} from './save.js'
 import {renderer,icon,portrait,preview} from './art.js'
 import {jukebox} from './music.js'
 const $=id=>document.getElementById(id)
 const draw=renderer($('map')),modal=$('modal')
+let slot=slots[0]
+try{slot=slots[Number(localStorage.getItem('pine-active'))]??slots[0]}catch{}
 let game=new Run(),selected=2,pick=0,speed=1,best=0,clock=0,last=performance.now()
 
 let elapsedSave=0,previousSave=null
@@ -20,7 +22,7 @@ function commit(){
    if(latest!==JSON.stringify(profile))throw Error()
    priorProfile=latest
   }
-  if(!priorProfile&&!profile.stars&&!profile.built&&!profile.kills&&!profile.seen&&!profile.records.length)return
+  if(!priorProfile&&!profile.trials&&!profile.stars&&!profile.built&&!profile.kills&&!profile.seen&&!profile.records.length)return
   const data=JSON.stringify(profile)
   if(data!==priorProfile)localStorage.setItem(profileKey,data)
   priorProfile=data
@@ -40,11 +42,11 @@ function announce(){
  if(notices.length)modal.querySelector('p')?.insertAdjacentHTML('afterend','<p class="gold">✦ 新成就　'+notices.join(' · ')+'</p>')
 }
 // Effects and preferences stay outside the run snapshot.
-let sound=true,tunes=true,music=null,previewed=0,low=matchMedia('(prefers-reduced-motion: reduce)').matches,audio,lastShot=-1
+let sound=true,tunes=true,music=null,previewed=0,low=false,audio,lastShot=-1
 try{
  sound=localStorage.getItem('pine-sound')!=='off'
  tunes=localStorage.getItem('pine-music')!=='off'
- low=JSON.parse(localStorage.getItem('pine-low'))??low
+ low=localStorage.getItem('pine-low')==='true'
 }catch{}
 function unlock(){
  if(!sound&&!tunes)return
@@ -62,7 +64,7 @@ function accompany(){
   const choosing=modal.open&&(modal.className==='atlas'||modal.className==='confirm-map')
   const fighting=!choosing&&game.phase==='battle'
   const mood=!fighting?0:game.units.some(u=>u.kind===3)?2:1
-  music.update(tunes?choosing?previewed:game.region:null,mood,!modal.open?1:fighting||game.phase==='lost'?.45:.8)
+  music.update(tunes?(choosing?previewed:game.region)%5:null,mood,!modal.open?1:fighting||game.phase==='lost'?.45:.8)
  }catch{music=null}
 }
 setInterval(accompany,200)
@@ -121,16 +123,130 @@ function readBest(){
 function ongoing(){
  return game.phase!=='lost'&&(game.started||game.phase==='battle'||game.wave>1||game.towers.some(Boolean)||game.gold!==175||game.region!==0||game.difficulty!==1)
 }
+function tutorial(){
+ show('第一次守城','从松林哨站 · 标准难度开始。先守住一个弯道。')
+ modal.className='lesson'
+ modal.insertAdjacentHTML('beforeend','<canvas width="840" height="520"></canvas><p><b>① 建塔</b>　选 3 号位建弓箭塔，再选 6 号位建冰霜塔。两座塔共花 150 金。</p><p><b>② 开战</b>　等敌人聚到弯道再放寒潮。每波守住后，从三张强化卡里选一张。</p><p><b>③ 进化</b>　塔升到三级可以免费进化。潮汐配冰霜触发冰冻，冰霜配雷电触发超导。</p><small>快捷键　1–9 选位　B 建造或升级　F 寒潮　空格暂停　G 全屏</small>')
+ const canvas=modal.querySelector('canvas')
+ preview(canvas,terrain())
+ const ctx=canvas.getContext('2d')
+ for(const i of [2,5]){
+  const [x,y]=pads[i];ctx.fillStyle='#fbcd67';ctx.beginPath();ctx.arc(x,y,32,0,Math.PI*2);ctx.fill()
+  ctx.fillStyle='#13252b';ctx.font='bold 40px sans-serif';ctx.textAlign='center';ctx.fillText(i+1,x,y+14)
+ }
+ if(!ongoing())button(modal,'从松林开始',()=>reset(new Run())).id='resume'
+ button(modal,'返回主菜单',home)
+}
+function full(){
+ if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+ if(document.body.classList.contains('focus-mode')){document.body.classList.remove('focus-mode');return}
+ const fallback=()=>document.body.classList.add('focus-mode')
+ if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(fallback)
+ else fallback()
+}
+function breakdown(g){
+ const {damage,score,grade}=rating(g)
+ const list=g.damage.map((n,k)=>({n,k})).filter(t=>t.n>0).sort((a,b)=>b.n-a.n)
+ const html=list.map(({k,n})=>'<div><span>'+ (types[k]?.name??'技能')+'</span><meter min="0" max="'+damage+'" value="'+n+'"></meter><b>'+Math.round(n)+'</b></div>').join('')
+ modal.insertAdjacentHTML('beforeend','<details class="results" '+(g.phase==='lost'||g.training?'open':'')+'><summary>评级 '+grade+'　·　'+score+' 分　·　伤害 '+Math.round(damage)+'</summary>'+html+'<small>按剩余生命评级。分数计入生命、击败、有效伤害和反应。伤害按塔系累计。</small></details>')
+}
+function trials(){
+ show('挑战大厅','独立挑战，基地 5 点生命。没有天赋加成，不覆盖正式对局。每日挑战按本机日期刷新。')
+ modal.className='trials'
+ challenges.forEach(([name,tip],i)=>{
+  let high=0
+  try{high=Number(localStorage.getItem(trialKey(i)))||0}catch{}
+  const b=button(modal,'<canvas width="420" height="260"></canvas><span><b>'+name+'</b>　<em>'+(i===0?dateSeed():'')+'</em><small>'+tip+'</small><small>最佳 '+high+' 分　›</small></span>',()=>trial(i),'trial-card')
+  preview(b.querySelector('canvas'),challenge(i).map)
+ })
+ button(modal,'返回主菜单',home)
+}
+function trialKey(i,day=dateSeed()){return 'pine-trial-'+i+(i===0?'-'+day:'')}
+function trial(i,day=dateSeed()){
+ if(!original){save();original={game,selected,pick,speed}}
+ game=challenge(i,day);selected=2;pick=i===1?7:0;speed=1;$('speed').textContent='1×'
+ close();panel()
+}
+function switchSlot(i){
+ const raw=localStorage.getItem(slots[i])
+ const next=restore(raw)
+ if(raw&&!next)throw Error('该位置的数据无法读取，已保留原文件。')
+ localStorage.setItem('pine-active',String(i))
+ notices=[];slot=slots[i];previousSave=raw
+ game=next??new Run()
+ selected=2;pick=0;speed=1;$('speed').textContent='1×';readBest()
+ panel();draw(game,selected,clock,low)
+ if(game.phase==='reward')finish()
+ else if(next)home()
+ else atlas()
+}
+function archive(){
+ show('正式存档','三个位置共用天赋和手册。导出仅备份一场正式对局，导入请选空位。')
+ modal.className='archive'
+ const warn=msg=>{modal.querySelector('p').textContent=msg}
+ try{
+  slots.forEach((key,i)=>{
+   const raw=localStorage.getItem(key),run=restore(raw)
+   const row=document.createElement('section');modal.append(row)
+   row.innerHTML='<b>存档 '+(i+1)+(key===slot?' · 当前':'')+'</b><small>'+(run?run.map.name+' · '+difficulties[run.difficulty].name+' · 第 '+run.wave+' 波 · ♥ '+run.hp:raw?'无法读取':'空位')+'</small>'
+   const actions=document.createElement('div');actions.className='prefs';row.append(actions)
+   button(actions,run?'选择此档':'新开一局',()=>{try{switchSlot(i)}catch(e){warn(e.message)}}).disabled=!!raw&&!run
+   if(raw){
+    button(actions,'导出',()=>{
+     const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a')
+     a.href=url;a.download='defense-'+(i+1)+'-'+dateSeed()+'.json';a.click()
+     setTimeout(()=>URL.revokeObjectURL(url),5000)
+    })
+    button(actions,'清空',()=>{
+     show('清空存档 '+(i+1)+'？','此操作无法撤销。天赋和手册保留。')
+     modal.className='archive'
+     button(modal,'取消',archive)
+     button(modal,'确认清空',()=>{
+      if(localStorage.getItem(key)!==raw){archive();return}
+      if(run){record(profile,run,true);commit()}
+      localStorage.removeItem(key)
+      if(slot===key){previousSave=null;game=new Run();selected=2;pick=0;readBest();panel()}
+      archive()
+     })
+    })
+   }else{
+    const input=document.createElement('input');input.type='file';input.accept='.json';input.hidden=true;row.append(input)
+    button(actions,'导入',()=>input.click())
+    input.onchange=async()=>{
+     const file=input.files[0]
+     if(!file)return
+     try{
+      const g=file.size<=2000000?imported(await file.text()):null
+      if(!g){warn('无法识别这个对局文件。请选择游戏导出的 JSON，最大 2 MB。');return}
+      if(localStorage.getItem(key)){warn('此位置已有存档，请刷新后重试。');return}
+      if(slots.some(k=>restore(localStorage.getItem(k))?.runId===g.runId)){warn('此对局已存在，请直接选择对应位置。');return}
+      localStorage.setItem(key,snapshot(g))
+      // Resume a previously exported run without awarding its cleared waves twice.
+      profile.records=profile.records.filter(r=>r.id!==g.runId)
+      commit();switchSlot(i)
+     }catch{warn('导入失败，请检查文件或本机存储空间。')}
+    }
+   }
+  })
+ }catch{warn('无法访问本机存储，请允许浏览器保存站点数据。')}
+ button(modal,'返回主菜单',home)
+}
+
 function home(){
  const live=ongoing()
  show('','')
  modal.className='home'
- modal.innerHTML='<div class="hero"><strong>五境远征</strong><h2>无限塔防</h2><small>v0.7</small></div><section><p>'+(live?game.map.name+' · '+difficulties[game.difficulty].name+' · 第 '+game.wave+' 波　♥ '+game.hp:'五张地图　·　三档难度　·　无尽防守')+'</p></section>'
+ modal.innerHTML='<div class="hero"><strong>六境远征</strong><h2>无限塔防</h2><small>v1.0.1</small></div><section><p>'+(live?game.map.name+' · '+difficulties[game.difficulty].name+' · 第 '+game.wave+' 波　♥ '+game.hp:'六张地图　·　三种挑战　·　无尽防守')+'</p></section>'
  const body=modal.querySelector('section')
  button(body,live?'继续游戏':'选择地图',live?close:atlas).id='resume'
  const row=document.createElement('div');row.className='prefs';body.append(row)
  if(live)button(row,'选择地图',atlas)
+ button(row,'挑战大厅',trials)
  button(row,'首领练习',()=>drills(true))
+ const extras=document.createElement('div');extras.className='prefs';body.append(extras)
+ button(extras,'新手教学',tutorial)
+ button(extras,'存档管理',archive)
+ button(extras,'切换全屏',full)
  const books=document.createElement('div')
  books.className='books';body.append(books)
  tabs.forEach((_,i)=>button(books,tabName(i)+(i===0&&available(profile)?' · '+available(profile):''),()=>{
@@ -192,6 +308,7 @@ function save(retired=false){
   }
   track(retired===true)
   if(!ongoing()){
+   if(previousSave&&!restore(previousSave))return
    localStorage.removeItem(slot)
    previousSave=null
    $('save-state').textContent='本机自动存档'
@@ -206,6 +323,7 @@ function save(retired=false){
 window.addEventListener('pagehide',save)
 let original=null
 function lineup(){
+ if(game.schedule)return game.schedule
  return game.training?[0,1,2,0,3]:Array.from({length:waveSize(game.wave)},(_,i)=>kindAt(game.wave,i))
 }
 function forecast(){
@@ -213,14 +331,15 @@ function forecast(){
  game.airRoute=kinds.includes(7)
  const counts=foes.map((_,i)=>kinds.filter(k=>k===i).length)
  const boss=bosses[bossAt(game.wave)]
- $('forecast').innerHTML=counts.map((n,k)=>n?'<span><i style="background:'+foes[k].color+'"></i>'+(k===3?boss.name:foes[k].name+' × '+n)+'</span>':'').join('')+'<span class="hint">情报 ›</span>'
- $('drill').textContent=game.training?'退出练习':'首领练习'
+ $('forecast').innerHTML=counts.map((n,k)=>n?'<span><i style="background:'+foes[k].color+'"></i>'+(k===3?(game.mode===2?'首领 × 6':boss.name):foes[k].name+' × '+n)+'</span>':'').join('')+'<span class="hint">情报 ›</span>'
+ $('drill').textContent=game.schedule?'退出挑战':game.training?'退出练习':'首领练习'
  $('save-state').textContent=game.training?'练习不计入纪录':'本机自动存档'
 }
 function report(){
  const body=[...new Set(lineup())].sort((a,b)=>(b===3?20:b)-(a===3?20:a))
  show('第 '+game.wave+' 波 · 敌情','出场阵容与应对建议。增援不计入开场预告。')
  for(const k of body){
+  if(k===3&&game.mode===2){for(const b of bosses)modal.insertAdjacentHTML('beforeend','<p><b>'+b.name+'</b>　'+b.tip+'</p>');continue}
   const f=k===3?bosses[bossAt(game.wave)]:foes[k]
   modal.insertAdjacentHTML('beforeend','<p><b style="color:'+f.color+'">'+f.name+'</b>　'+f.tip+'</p>')
  }
@@ -245,6 +364,7 @@ function leavePractice(){
  $('speed').textContent=speed+'×'
  close();panel();draw(game,selected,clock,low)
  if(game.phase==='battle')pause()
+ else if(!ongoing())home()
 }
 function drills(fromHome=false){
  show('首领练习','松林哨站 · 标准难度 · 单波挑战 · 4 名先遣兵后首领登场。预置 3 座塔，另有 420 金。伤害按波次调整，基地仅有 5 点生命。练习不影响正式进度。')
@@ -262,12 +382,13 @@ function skill(){
  const g=game
  const btn=$('frost')
  btn.disabled=g.phase!=='battle'||!!g.cooldown||!g.units.length
- const label=g.freeze>0?'❄ 冻结 '+g.freeze.toFixed(1)+'s':g.cooldown>0?'❄ 冷却 '+Math.ceil(g.cooldown)+'s':'❄ 寒潮 · '+(2.5+g.winter).toFixed(1)+'s'
+ const label=g.freeze>0?'❄ 冻结 '+g.freeze.toFixed(1)+'s':g.cooldown>0?'❄ 冷却 '+Math.ceil(g.cooldown)+'s':'❄ 寒潮 · '+(frostDuration+g.winter).toFixed(1)+'s'
  if(btn.textContent!==label)btn.textContent=label
- const boss=g.units.find(u=>u.kind===3)
+ const boss=g.units.find(u=>u.kind===3&&u.age<1.6)??g.units.find(u=>u.kind===3)
  $('boss').hidden=!boss
  if(boss){
   const pct=Math.ceil(100*boss.hp/boss.max)
+  $('boss').classList.toggle('arrive',!low&&boss.age<1.6)
   const idBoss=boss.boss??0
   const unit=bosses[idBoss]
   const state=boss.shield?'举盾 · 减伤 65%':idBoss===0?'破绽 · 集火':
@@ -293,32 +414,32 @@ const sites=pads.map(([x,y],i)=>{
 let previousHud=''
 function hud(){
  const g=game
- $('frost').title='全场冻结 '+(2.5+g.winter).toFixed(1)+' 秒，冷却 18 秒'
+ $('frost').title='全场冻结 '+(frostDuration+g.winter).toFixed(2)+' 秒，冷却 '+(frostCooldown-g.refresh)+' 秒'
  skill()
  const blocked=g.sealed(selected)
- const signature=[blocked,g.phase,g.hp,g.gold,g.wave,g.kills,g.left,g.units.length,selected,pick].join('/')
+ const signature=[g.mode===1?Math.ceil(g.waveTime):0,blocked,g.phase,g.hp,g.gold,g.wave,g.kills,g.left,g.units.length,selected,pick].join('/')
  if(previousHud===signature)return
  previousHud=signature
  $('money').textContent='● '+g.gold+' 金'
  $('health').textContent='♥ '+g.hp+(g.training?'/5':'/12')
- $('best').textContent=g.training?'不计纪录':'最佳 '+best+' 波'
- $('wave').textContent=(g.training?'练习 ':'第 ')+g.wave+' 波'
+ $('best').textContent=g.mode===1?Math.max(0,Math.ceil(90-g.waveTime))+' 秒':g.training?'不计纪录':'最佳 '+best+' 波'
+ $('wave').textContent=g.schedule?challenges[g.mode][0]:(g.training?'练习 ':'第 ')+g.wave+' 波'
  $('kills').textContent='击败 '+g.kills
  const remaining=g.left+g.units.length+g.reinforcements.length
- $('status').textContent=g.phase==='battle'?'剩余 '+remaining+' / '+g.total+' 名敌人':g.phase==='ready'?'准备中 · '+(g.wave%5===0?bosses[bossAt(g.wave)].name+'来袭':g.wave>=4?foes[kindAt(g.wave,2)].name+'出没':g.wave>=3?'重甲混编':g.wave===2?'快跑怪出没':'普通怪'):'战斗结束'
- $('fill').style.width=(g.phase==='ready'?0:100*(1-remaining/g.total))+'%'
+ $('status').textContent=g.mode===1?'守住 90 秒':g.schedule&&g.phase==='ready'?(g.mode===2?'每 9 秒一位首领':'40 名来敌'):g.phase==='battle'?'剩余 '+remaining+' / '+g.total+' 名敌人':g.phase==='ready'?'准备中 · '+(g.wave%5===0?bosses[bossAt(g.wave)].name+'来袭':g.wave>=4?foes[kindAt(g.wave,2)].name+'出没':g.wave>=3?'重甲混编':g.wave===2?'快跑怪出没':'普通怪'):'战斗结束'
+ $('fill').style.width=(g.mode===1?Math.min(100,g.waveTime/90*100):g.phase==='ready'?0:100*(1-remaining/g.total))+'%'
  const t=g.towers[selected]
  $('buy').disabled=blocked||!g.active()||(t?t.level>=5||g.gold<g.stats(t).price:g.gold<types[pick].cost)
  const cost=t?g.stats(t).price:types[pick].cost
  const action=t?'升级至 Lv.'+(t.level+1):'建造'+types[pick].name
  $('buy').textContent=blocked?'暂时封锁 · 请选择其他塔位':t?.level>=5?'已满级':action+' · '+(g.gold<cost?'还差 '+(cost-g.gold):cost)+' 金'
  $('next').disabled=g.phase!=='ready'
- $('next').textContent=g.phase==='battle'?'防守中…':'▶  开始第 '+g.wave+' 波'
+ $('next').textContent=g.phase==='battle'?'防守中…':g.schedule?'▶ 开始挑战':'▶  开始第 '+g.wave+' 波'
 }
 function panel(){
  previousHud=''
  const g=game,t=g.towers[selected],opts=$('options')
- $('region').textContent=g.map.name+' · '+(g.training?'首领练习':difficulties[g.difficulty].name)
+ $('region').textContent=g.schedule?g.map.name:g.map.name+' · '+(g.training?'首领练习':difficulties[g.difficulty].name)
  document.title='无限塔防 · '+g.map.name
  sites.forEach((b,i)=>{
   const [x,y]=g.map.pads[i]
@@ -404,6 +525,13 @@ function pause(){
  show('已暂停','第 '+game.wave+' 波 · 已击败 '+game.kills+' 名敌人')
  resume('继续游戏')
  preferences(modal)
+ breakdown(game)
+ button(modal,'切换全屏',full)
+ if(game.schedule){
+  button(modal,'重新挑战',()=>trial(game.mode,game.seed))
+  button(modal,'退出挑战',leavePractice)
+  return
+ }
  if(game.training){
   button(modal,'重试本关',()=>startPractice(bossAt(game.wave)))
   button(modal,'退出练习',leavePractice)
@@ -412,11 +540,11 @@ function pause(){
  button(modal,'返回主菜单',home)
  button(modal,'重新开始',()=>{show('放弃当前进度？','本局将记入战绩，已获得的星辉和成就保留。');button(modal,'确认重开',reset);resume('继续游戏')})
 }
-modal.oncancel=e=>{e.preventDefault();if(modal.className==='journal')home();else if(modal.className==='confirm-map')$('cancel-map').click();else if(modal.className==='atlas')$('back').click();else if(game.active()&&!modal.className)close()}
+modal.oncancel=e=>{e.preventDefault();if(['journal','trials','lesson','archive'].includes(modal.className))home();else if(modal.className==='confirm-map')$('cancel-map').click();else if(modal.className==='atlas')$('back').click();else if(game.active()&&!modal.className)close()}
 $('pause').onclick=pause
 $('help').onclick=()=>{
  show('守住'+game.map.name,game.map.tip+' 敌人从左侧进入。点选地图上的 ＋，选塔后确认建造。白圈表示射程，开战后仍能建造、升级和出售。')
- modal.insertAdjacentHTML('beforeend','<p>弓箭塔射速快，火炮塔无视重甲减伤。雷电塔能连续击中三个目标，对冰霜减速或冻结的敌人额外造成 50% 伤害。</p><p>寒潮冻结全场 2.5 秒，冷却 18 秒，每波重置。每 5 波迎战首领，6 位首领每 30 波轮换。点地图下的“情报”查看本波敌人和元素反应。</p><p>毒液塔让敌人持续中毒，召唤塔派卫兵拦截敌人。每座塔达到三级后可免费选择一次进化，出售后需要重新升级。</p><p>普通和疾行怪漏过扣 1 点生命，重甲扣 2 点，首领扣 5 点。守住一波基础奖励 30 金和一项强化，正式对局还会获得星辉。</p><p>战斗时空格暂停，F 释放寒潮。本浏览器自动保存进度。</p>')
+ modal.insertAdjacentHTML('beforeend','<p>弓箭塔射速快，火炮塔无视重甲减伤。雷电塔能连续击中三个目标，对减速或冻结的敌人触发超导，额外造成 50% 伤害。潮汐塔与冰霜塔可触发冰冻，两塔合计 165 金，先后顺序不限。</p><p>冰晶塔独立攻击只会减速。寒潮基础冻结全场 4 秒，基础冷却 18 秒，每波重置。每 5 波迎战首领，6 位首领每 30 波轮换。点地图下的“情报”查看本波敌人和元素反应。</p><p>毒液塔让敌人持续中毒，召唤塔派卫兵拦截敌人。每座塔达到三级后可免费选择一次进化，出售后需要重新升级。</p><p>普通和疾行怪漏过扣 1 点生命，重甲扣 2 点，首领扣 5 点。守住一波基础奖励 30 金和一项强化，正式对局还会获得星辉。</p><p>战斗时空格暂停，F 释放寒潮。本浏览器自动保存进度。</p>')
  resume('知道了')
 }
 $('speed').onclick=()=>{speed=speed%3+1;$('speed').textContent=speed+'×'}
@@ -439,6 +567,12 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)unlock()
 })
 document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(!modal.open&&!e.repeat){
+  if(e.code==='KeyG')full()
+  if(e.code==='KeyB')$('buy').click()
+  if(/^[1-9]$/.test(e.key))sites[+e.key-1].click()
+ }
  if(e.code==='KeyF'&&!modal.open&&!e.repeat)$('frost').click()
  if(e.code!=='Space'||e.repeat)return
  if(e.target.tagName==='BUTTON'&&(game.phase!=='battle'||modal.open))return
@@ -450,7 +584,7 @@ function rewards(){
  show('第 '+g.wave+' 波守住了！','获得 '+(g.bonus||30)+' 金币 · 现有 '+g.gold+' 金 · 任选一项强化')
  modal.className='victory'
  modal.querySelector('p').insertAdjacentHTML('beforeend','<br>✦ 星辉 +'+(g.wave%5===0?2:1)+' · 可用 '+available(profile))
- announce()
+ announce();breakdown(g)
  g.choices.forEach(([title,desc,,,tier],i)=>{
   const row=document.createElement('div')
   row.className='reward-row tier'+tier+(g.locked===i?' locked':'')
@@ -474,8 +608,20 @@ function rewards(){
 }
 function finish(){
  const g=game
+ if(g.schedule){
+  const {score}=rating(g),key=trialKey(g.mode,g.seed)
+  try{localStorage.setItem(key,String(Math.max(score,Number(localStorage.getItem(key))||0)))}catch{}
+  const first=g.hp&&!(profile.trials&(1<<g.mode))
+  if(g.hp){profile.trials|=1<<g.mode;commit()}
+  show(g.hp?'挑战成功':'挑战结束',(first?'✦ 首胜勋章 · ':'')+challenges[g.mode][0]+' · 击败 '+g.kills+' · '+Math.floor(g.time)+' 秒')
+  breakdown(g)
+  button(modal,'重新挑战',()=>trial(g.mode,g.seed))
+  button(modal,'返回正式对局',leavePractice).id='resume'
+  hud();return
+ }
  if(g.training){
   show(g.hp?'挑战成功':'练习失守',bosses[bossAt(g.wave)].name+' · 击败 '+g.kills+' · 元素反应 '+g.combos.reduce((a,b)=>a+b,0)+' 次')
+  breakdown(g)
   button(modal,'重试本关',()=>startPractice(bossAt(g.wave)))
   button(modal,'更换首领',()=>drills())
   button(modal,'返回正式对局',leavePractice).id='resume'
@@ -489,13 +635,14 @@ function finish(){
   rewards()
  }else{
   show('哨站失守','守住 '+(g.wave-1)+' 波 · 击败 '+g.kills+' 名敌人 · 最佳 '+best+' 波')
-  announce()
+  announce();breakdown(g)
   button(modal,'返回主菜单',()=>{game=new Run();readBest();panel();home()})
   button(modal,'再来一局',reset).id='resume'
   button(modal,'选择地图',atlas)
  }
  hud()
 }
+let painted=0
 function frame(now){
  const elapsed=Math.max(0,Math.min(.1,(now-last)/1000));last=now
  if(!modal.open){
@@ -517,7 +664,9 @@ function frame(now){
     hud()
    }
   }
-  draw(game,selected,clock,low)
+  if(now-painted>=(game.phase==='battle'?(low?32:15):low?65:32)){
+   draw(game,selected,clock,low);painted=now
+  }
  }
  requestAnimationFrame(frame)
 }
