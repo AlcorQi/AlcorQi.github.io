@@ -138,6 +138,7 @@ function tutorial(){
  button(modal,'返回主菜单',home)
 }
 function full(){
+ if(window.gameScreen)return window.gameScreen.toggle()
  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
  if(document.body.classList.contains('focus-mode')){document.body.classList.remove('focus-mode');return}
  const fallback=()=>document.body.classList.add('focus-mode')

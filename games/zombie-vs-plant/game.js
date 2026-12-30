@@ -183,6 +183,7 @@
   }
 
   function initRound() {
+    resetPad();
     const cfg = MODES[state.mode];
     state.score = cfg.startScore;
     state.timeLeft = cfg.time;
@@ -619,6 +620,7 @@
 
   function togglePause() {
     if (!state.running || state.ended) return;
+    resetPad();
     state.paused = !state.paused;
     btnPause.textContent = state.paused ? "▶ 继续" : "⏸ 暂停";
   }
@@ -652,22 +654,52 @@
     btnSound.textContent = state.soundOn ? "🔊 音效：开" : "🔇 音效：关";
   });
 
-  btnEat.addEventListener("click", tryEatPlant);
-
-  // Touch & pointer hold for D-pad
-  document.querySelectorAll(".pad-btn").forEach((btn) => {
-    const dir = btn.dataset.key;
-    const press = (e) => {
-      e.preventDefault();
-      state.keys[dir] = true;
-    };
-    const release = () => {
-      state.keys[dir] = false;
-    };
-    btn.addEventListener("pointerdown", press);
-    btn.addEventListener("pointerup", release);
-    btn.addEventListener("pointerleave", release);
-    btn.addEventListener("pointercancel", release);
+  // Keep each finger independent so moving and biting can overlap.
+  const pad = document.querySelector('.dpad');
+  const arrows = [...pad.querySelectorAll('[data-key]')];
+  const fingers = new Map();
+  function syncPad() {
+    const held = new Set(fingers.values());
+    for (const button of arrows) {
+      const pressed = held.has(button.dataset.key);
+      state.keys[button.dataset.key] = pressed;
+      button.classList.toggle('held', pressed);
+    }
+  }
+  function track(e) {
+    if (!fingers.has(e.pointerId)) return;
+    const button = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-key]');
+    fingers.set(e.pointerId, button?.dataset.key);
+    syncPad();
+  }
+  pad.onpointerdown = e => {
+    if (e.button || !state.running || state.paused) return;
+    e.preventDefault();
+    pad.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, null);
+    track(e);
+  };
+  pad.onpointermove = track;
+  pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = e => {
+    if (fingers.delete(e.pointerId)) syncPad();
+  };
+  btnEat.onpointerdown = e => {
+    if (e.button) return;
+    btnEat.setPointerCapture(e.pointerId);
+    btnEat.classList.add('held');
+    tryEatPlant();
+  };
+  btnEat.onlostpointercapture = () => btnEat.classList.remove('held');
+  btnEat.onclick = e => { if (!e.detail) tryEatPlant(); };
+  function resetPad() {
+    fingers.clear();
+    syncPad();
+    btnEat.classList.remove('held');
+  }
+  window.addEventListener('blur', resetPad);
+  screen.orientation?.addEventListener('change', resetPad);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.running && !state.paused) togglePause();
   });
 
   window.addEventListener("keydown", (e) => {

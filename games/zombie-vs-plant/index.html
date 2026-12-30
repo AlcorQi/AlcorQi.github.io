@@ -2,11 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover" />
   <title>僵尸大战植物 · Web Canvas 版</title>
   <link rel="stylesheet" href="./style.css" />
+
+<link rel="stylesheet" href="../mobile.css">
+<script defer src="../mobile.js"></script>
 </head>
-<body>
+<body data-game="zombie-vs-plant">
   <div class="shell">
     <header class="topbar">
       <div class="brand">
@@ -70,7 +73,7 @@
               <button type="button" class="pad-btn" data-key="right" aria-label="向右后退">→</button>
             </div>
           </div>
-          <button type="button" class="eat-btn" id="btn-eat">啃咬植物 (E / 空格)</button>
+          <button type="button" class="eat-btn" id="btn-eat">啃咬<span>植物 (E / 空格)</span></button>
         </div>
       </section>
 
@@ -99,6 +102,7 @@
 
         <div class="bento-card">
           <h3>操作指南</h3>
+          <p class="touch-help">左手按住方向键移动，滑到另一键换方向。靠近植物时，右手点「啃咬」。</p>
           <div class="key-list">
             <div><kbd>W</kbd><kbd>S</kbd> 或 <kbd>↑</kbd><kbd>↓</kbd><span>上下切换草坪行</span></div>
             <div><kbd>A</kbd><kbd>D</kbd> 或 <kbd>←</kbd><kbd>→</kbd><span>左右移动突围</span></div>

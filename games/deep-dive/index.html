@@ -7,8 +7,11 @@
 <title>深海下潜</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f94bb'/%3E%3Cellipse cx='16' cy='18' rx='12' ry='8' fill='%23f0623f'/%3E%3Crect x='11' y='7' width='8' height='6' rx='2' fill='%23e8573a'/%3E%3Ccircle cx='20' cy='17' r='4.5' fill='%23bdeef5' stroke='%23ffd45c' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
+
+<link rel="stylesheet" href="../mobile.css">
+<script defer src="../mobile.js"></script>
 </head>
-<body>
+<body data-game="deep-dive">
 <div id="home">
   <header>
     <a href="../../index.html#games">‹ 作品集</a>
@@ -45,6 +48,7 @@
     </div>
   </div>
   <p id="hint" role="status"></p>
+  <div id="helm" aria-label="拖动摇杆驾驶"><i></i></div>
   <button id="ascend">返航</button>
 </div>
 

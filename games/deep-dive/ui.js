@@ -122,7 +122,36 @@ modal.addEventListener('cancel', e => { if (modal.dataset.lock) e.preventDefault
 // —— 下潜 ——
 let pops = [], hintLeft = 0, lesson = 0, pointer = null
 const keys = new Set()
-const release = () => { pointer = null; keys.clear() }
+const helm = $('helm')
+let steering = null
+function center() {
+  steering = null
+  helm.firstElementChild.style.transform = ''
+  helm.classList.remove('steering')
+}
+function steer(e) {
+  if (steering?.id !== e.pointerId) return
+  const r = helm.getBoundingClientRect()
+  const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2
+  const distance = Math.hypot(x, y), scale = Math.max(36, distance)
+  steering.x = distance < 6 ? 0 : x / scale
+  steering.y = distance < 6 ? 0 : y / scale
+  helm.firstElementChild.style.transform = `translate(${steering.x * 34}px,${steering.y * 34}px)`
+}
+helm.onpointerdown = e => {
+  if (steering || e.button) return
+  helm.setPointerCapture(e.pointerId)
+  state.auto = false
+  pointer = null
+  steering = { id: e.pointerId }
+  helm.classList.add('steering')
+  steer(e)
+}
+helm.onpointermove = steer
+helm.onlostpointercapture = helm.onpointercancel = helm.onpointerup = e => {
+  if (steering?.id === e.pointerId) center()
+}
+const release = () => { center(); pointer = null; keys.clear() }
 function hint(text, secs = 3, bad = false) { $('hint').textContent = text; $('hint').classList.toggle('bad', bad); hintLeft = secs }
 
 export function begin(seed) {
@@ -132,7 +161,7 @@ export function begin(seed) {
   lesson = state.save.dives === 0 ? 1 : 0
   $('home').hidden = true; $('sea').hidden = false
   const { sea } = state.dive
-  if (lesson) hint('按住屏幕，潜艇就会往那边游', 99)
+  if (lesson) hint(helm.offsetWidth ? '拖动左下摇杆，或按住海水移动' : '按住屏幕，潜艇就会往那边游', 99)
   else hint(sea.id === 'calm' ? '今天风平浪静，出发！' : `${sea.name}：${sea.text}`, 4)
   tune(392, 330, 262)
   last = performance.now()
@@ -147,6 +176,7 @@ function aim() {
   if (keys.has('up')) y--
   if (keys.has('down')) y++
   if (x || y) { state.auto = false; return { x, y } }
+  if (steering) return steering
   if (pointer) {
     const dx = pointer.x - state.at.x, dy = pointer.y - state.at.y, len = Math.hypot(dx, dy)
     return len < 14 ? { x: 0, y: 0 } : { x: dx / len * Math.min(1, len / 90), y: dy / len * Math.min(1, len / 90) }
@@ -156,14 +186,14 @@ function aim() {
 state.at = { x: 0, y: 0 }
 const where = e => { const r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, id: e.pointerId } }
 view.addEventListener('pointerdown', e => {
-  if (e.button) return
+  if (e.button || steering) return
   pointer = where(e); state.auto = false
   try { view.setPointerCapture(e.pointerId) } catch { /* 合成事件没有真实指针 */ }
 })
 view.addEventListener('pointermove', e => { if (pointer?.id === e.pointerId) pointer = where(e) })
 for (const type of ['pointerup', 'pointercancel']) view.addEventListener(type, e => { if (pointer?.id === e.pointerId) pointer = null })
 view.addEventListener('contextmenu', e => e.preventDefault())
-$('ascend').onclick = () => { if (state.dive?.left) state.auto = !state.auto; else hint('按住下方的海水，先往下潜', 3) }
+$('ascend').onclick = () => { if (state.dive?.left) { release(); state.auto = !state.auto } else hint('按住下方的海水，先往下潜', 3) }
 
 const arrows = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' }
 addEventListener('keydown', e => {
@@ -173,6 +203,7 @@ addEventListener('keydown', e => {
 })
 addEventListener('keyup', e => keys.delete(arrows[e.code]))
 addEventListener('blur', release)
+screen.orientation?.addEventListener('change', release)
 
 function pause() {
   if (!state.dive || modal.open) return

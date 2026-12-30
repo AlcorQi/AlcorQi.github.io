@@ -39,7 +39,8 @@ let voiceLeft = 0, radioLeft = 0, called = false
 // —— 输入 ——
 const keys = new Set(), touch = { x: 0, up: 0, run: false, jump: false, grab: false, down: false }
 const KEY = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ControlLeft: 'down', KeyC: 'down', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyE: 'grab', KeyJ: 'grab', ShiftLeft: 'run', ShiftRight: 'run' }
-let touching = matchMedia('(pointer: coarse)').matches
+const previewTouch = new URLSearchParams(location.search).has('touch')
+let touching = previewTouch || matchMedia('(pointer: coarse)').matches
 // 三楼是立体的：按键跟着镜头走。镜头转动时，按住的方向不变，松开再按才换。
 let hold3 = null
 function steer() {
@@ -57,7 +58,7 @@ export const input = () => ({
   run: keys.has('run') || touch.run, down: keys.has('down') || touch.down, jump: keys.has('jump') || touch.jump, grab: keys.has('grab') || touch.grab,
 })
 function release() {
-  keys.clear(); Object.assign(touch, { x: 0, up: 0, run: false, jump: false, grab: false, down: false }); stick = null
+  resetStick(); keys.clear(); Object.assign(touch, { x: 0, up: 0, run: false, jump: false, grab: false, down: false }); stick = null
   document.querySelectorAll('#touch .on').forEach(b => b.classList.remove('on')); $('stick').firstElementChild.style.transform = ''
 }
 addEventListener('keydown', e => {
@@ -68,35 +69,50 @@ addEventListener('keydown', e => {
 })
 addEventListener('keyup', e => { keys.delete(KEY[e.code]); keys.delete(KEY3[e.code]) })
 addEventListener('blur', release)
+screen.orientation?.addEventListener('change', release)
 function setTouch(v) { touching = v; $('touch').hidden = !(v && state.mode === 'play'); document.body.classList.toggle('touching', v) }
+function resetStick() {
+  $('stick').style.removeProperty('left')
+  $('stick').style.removeProperty('top')
+  $('stick').classList.remove('running')
+}
 let stick = null
 for (const v of [view, view3]) {
 v.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse' || state.mode !== 'play') return
+  if ((e.pointerType === 'mouse' && !previewTouch) || state.mode !== 'play') return
   setTouch(true)
-  if (e.clientX < innerWidth * .55 && !stick) { stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { v.setPointerCapture(e.pointerId) } catch { /* 忽略 */ } }
+  if (e.clientX < innerWidth * .55 && !stick) {
+    const pad = $('stick'), r = pad.getBoundingClientRect()
+    const x = r.left + r.width / 2, y = r.top + r.height / 2
+    const anchored = Math.hypot(x - e.clientX, y - e.clientY) <= r.width / 2
+    stick = { id: e.pointerId, x: anchored ? x : e.clientX, y: anchored ? y : e.clientY }
+    pad.style.left = (stick.x - pad.offsetParent.getBoundingClientRect().left - r.width / 2) + 'px'
+    pad.style.top = (stick.y - r.height / 2) + 'px'
+    moveStick(e)
+    try { v.setPointerCapture(e.pointerId) } catch { /* 忽略 */ } }
 })
-v.addEventListener('pointermove', e => {
+v.addEventListener('pointermove', moveStick)
+function moveStick(e) {
   if (stick?.id !== e.pointerId) return
   const dx = e.clientX - stick.x
   if (level3) {
     const dy = e.clientY - stick.y, d = Math.hypot(dx, dy), m = Math.min(1, 44 / (d || 1))
-    touch.x = d < 12 ? 0 : dx / d; touch.up = d < 12 ? 0 : -dy / d; touch.run = d > 52
+    touch.x = d < 12 ? 0 : dx / d; touch.up = d < 12 ? 0 : -dy / d; touch.run = d > 46; $('stick').classList.toggle('running', touch.run)
     $('stick').firstElementChild.style.transform = `translate(${dx * m}px,${dy * m}px)`
     return
   }
-  touch.x = Math.abs(dx) < 12 ? 0 : Math.sign(dx); touch.run = Math.abs(dx) > 52
+  touch.x = Math.abs(dx) < 12 ? 0 : Math.sign(dx); touch.run = Math.abs(dx) > 46; $('stick').classList.toggle('running', touch.run)
   $('stick').firstElementChild.style.transform = `translateX(${Math.max(-44, Math.min(44, dx))}px)`
-})
-for (const type of ['pointerup', 'pointercancel']) v.addEventListener(type, e => { if (stick?.id === e.pointerId) { stick = null; touch.x = touch.up = 0; touch.run = false; $('stick').firstElementChild.style.transform = '' } })
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(type, e => { if (stick?.id === e.pointerId) { stick = null; resetStick(); touch.x = touch.up = 0; touch.run = false; $('stick').firstElementChild.style.transform = '' } })
 v.addEventListener('contextmenu', e => e.preventDefault())
 }
 for (const b of document.querySelectorAll('#touch button')) {
   const k = b.dataset.k
   const set = v => { touch[k] = v; b.classList.toggle('on', v) }
   // 蹲是开关，手机上不用一直按着
-  b.addEventListener('pointerdown', e => { e.preventDefault(); set(k === 'down' ? !touch.down : true); if (k === 'jump' && touch.down) { touch.down = false; b.parentNode.querySelector('[data-k=down]').classList.remove('on') } })
-  if (k !== 'down') for (const type of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(type, () => set(false))
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (e.isTrusted) b.setPointerCapture(e.pointerId); set(k === 'down' ? !touch.down : true); if (k === 'jump' && touch.down) { touch.down = false; b.parentNode.querySelector('[data-k=down]').classList.remove('on') } })
+  if (k !== 'down') for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(type, () => set(false))
   b.addEventListener('contextmenu', e => e.preventDefault())
 }
 
