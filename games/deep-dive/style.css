@@ -85,7 +85,7 @@ main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); g
 @keyframes beat { 50% { transform: scale(1.08) } }
 
 /* 弹窗 */
-dialog { border: 0; border-radius: 26px; padding: 22px; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: inherit; background: #fff }
+dialog { border: 0; border-radius: 26px; padding: 22px; width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); color: inherit; background: #fff }
 dialog::backdrop { background: #06283b99 }
 dialog h2 { font-size: 24px; margin-bottom: 8px }
 dialog .go { display: flex; gap: 10px; margin-top: 16px } dialog .go button { flex: 1 }

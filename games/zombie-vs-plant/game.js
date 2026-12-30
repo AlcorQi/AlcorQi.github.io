@@ -251,6 +251,7 @@
     btnPause.disabled = false;
     btnPause.textContent = "⏸ 暂停";
     overlay.classList.add("hidden");
+    document.querySelector(".shell").classList.remove("asking");
     syncHud();
   }
 
@@ -284,6 +285,7 @@
     overlayDesc.innerHTML = `${reason}<br />本局积分 <b>${state.score}</b> · 剩余时间 <b>${Math.max(0, state.timeLeft).toFixed(1)}s</b> · 吃掉植物 <b>${state.sunEaten + state.peaEaten}</b> 株`;
     btnStart.textContent = "再来一局";
     overlay.classList.remove("hidden");
+    document.querySelector(".shell").classList.add("asking");
   }
 
   function findBlockingPlant() {

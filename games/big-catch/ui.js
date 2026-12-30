@@ -117,7 +117,7 @@ function resume() { snd.start(); snd.pause(false); panel.hidden = true; panel.da
 const sounds = () => ['sfx', 'music'].map(k => `<button class="round${opt[k] ? '' : ' off'}" data-do="${k}" aria-label="${k === 'sfx' ? '音效' : '音乐'}" aria-pressed="${opt[k]}" title="${k === 'sfx' ? '音效' : '音乐'}">${ICON[k](opt[k])}</button>`).join('')
 const homeLink = `<a class="round" href="../../index.html#games" aria-label="返回主页" title="返回主页">${ICON.home}</a>`
 function title() {
-  const f = (k, x, y, w, r, d) => `<img src="${pic(G, k)}" alt="" style="left:${x}%;top:${y}%;width:${w}%;rotate:${r}deg;animation-delay:${-d}s${x > 50 ? ';scale:-1 1' : ''}">`, touch = matchMedia('(pointer:coarse)').matches
+  const f = (k, x, y, w, r, d) => `<img src="${pic(G, k)}" alt="" style="left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r}deg)${x > 50 ? ' scaleX(-1)' : ''};animation-delay:${-d}s">`, touch = matchMedia('(pointer:coarse)').matches
   show(`<div class="logo">${NET}${f('angler', 8, 0, 25, -10, 1)}${f('kraken', 64, -9, 36, 12, 2)}<h1 aria-label="一网打尽">${[...'一网打尽'].map(c => `<span data-c="${c}">${c}</span>`).join('')}</h1>${f('clown', 1, 58, 22, -14, .4)}${f('tang', 78, 60, 21, 12, 1.7)}${f('angel', 25, 70, 16, 8, 2.6)}${f('puffer', 60, 72, 16, -6, 3.1)}</div>
 <button class="go" data-do="play">${old?.total ? '继续捕鱼' : '开始捕鱼'}</button>
 <div class="how"><p>${ICON.aim}<span>${touch ? '点哪里打哪里<br>按住连发，或开自动' : '鼠标瞄准，按住连发<br>滚轮换炮，F 自动'}</span></p><p>${COIN}<span>开炮花金币<br>捕到鱼赚回来</span></p><p><img src="${pic(G, 'hurt')}" alt=""><span>大鱼越打越红<br>打够了一定能捕到</span></p></div>

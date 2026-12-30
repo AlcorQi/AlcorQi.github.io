@@ -441,6 +441,7 @@ function hud(){
 function panel(){
  previousHud=''
  const g=game,t=g.towers[selected],opts=$('options')
+ opts.classList.toggle('managing',!!t);opts.parentNode.classList.toggle('choosing',!t)
  $('region').textContent=g.schedule?g.map.name:g.map.name+' · '+(g.training?'首领练习':difficulties[g.difficulty].name)
  document.title='无限塔防 · '+g.map.name
  sites.forEach((b,i)=>{

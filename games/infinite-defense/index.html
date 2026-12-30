@@ -55,7 +55,7 @@ main{max-width:720px;padding-top:9px}.layout{grid-template-columns:1fr;gap:9px}a
 #options{grid-template-columns:repeat(3,1fr);gap:5px}
 .option{display:grid;grid-template-columns:auto 1fr;gap:2px;text-align:center;justify-items:center;padding:5px 1px;font-size:14px}
 .option canvas{width:35px;height:35px}.option small{display:none}.option strong{grid-column:1/-1}
-.option.manage{display:flex;justify-content:center;min-height:58px}#options:has(.manage){grid-template-columns:repeat(2,1fr)}
+.option.manage{display:flex;justify-content:center;min-height:58px}#options.managing{grid-template-columns:repeat(2,1fr)}
 header{margin-bottom:9px}header b{font-size:18px}header small{display:none}nav{gap:4px}nav button{padding:6px 9px;font-size:13px}
 .stats{padding:10px;font-size:14px}footer{padding:8px 10px;font-size:12px}
 #info{font-size:13px;min-height:20px}h2{font-size:15px}.board,aside{border-radius:15px}
@@ -125,7 +125,7 @@ button:focus-visible{outline:3px solid #fff5ad}
  #forecast{font-size:11px}
 }
 /* v0.3 建造和奖励 */
-#options:not(:has(.manage)){grid-template-columns:repeat(2,minmax(0,1fr))}
+#options:not(.managing){grid-template-columns:repeat(2,minmax(0,1fr))}
 .option:not(.manage){display:grid;grid-template-columns:auto 1fr;gap:1px 4px;align-items:center;text-align:center;padding:8px 4px;font-size:14px}
 .option:not(.manage) canvas{grid-row:1/3;width:41px;height:41px}
 .option:not(.manage) strong{grid-column:2;font-size:13px;padding:0}
@@ -144,10 +144,10 @@ button:focus-visible{outline:3px solid #fff5ad}
 .pick b{background:#102725;color:var(--quality);padding:3px 6px;border-radius:5px;font-size:12px;margin-right:3px}
 .lock{width:53px;padding:5px;flex-shrink:0;text-align:center;font-size:13px}
 .locked button{border-color:var(--gold);color:var(--gold)}
-dialog{max-height:94dvh}
+dialog{max-height:94vh;max-height:94dvh}
 dialog .row button{text-align:center;padding:8px;font-size:14px;margin-top:0}
 @media(max-width:900px){
- #options:not(:has(.manage)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #options:not(.managing){grid-template-columns:repeat(3,minmax(0,1fr))}
  .option:not(.manage){padding:3px 2px;gap:0;font-size:13px}
  .option:not(.manage) canvas{width:33px;height:33px}
  #paths{font-size:12px}
@@ -155,7 +155,7 @@ dialog .row button{text-align:center;padding:8px;font-size:14px;margin-top:0}
  dialog{padding:16px}
 }
 @media(max-width:900px) and (min-width:560px) and (orientation:landscape){
- #options:not(:has(.manage)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #options:not(.managing){grid-template-columns:repeat(2,minmax(0,1fr))}
  .option:not(.manage){padding:1px;min-height:37px;font-size:12px}
  .option:not(.manage) strong{font-size:11px}
 }
@@ -255,7 +255,7 @@ dialog.journal{width:min(764px,96vw);padding:0 20px 18px;border-color:#947a4e;ba
 .paths,.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;text-align:center}
 .paths section{position:relative;color:var(--gem);background:linear-gradient(#0e202833,#0e242999);border-radius:16px;padding:10px}
 .paths strong{font-size:15px;letter-spacing:5px}
-.talent{display:flex;align-items:center;flex-direction:column;text-align:center;position:relative;color:#fff5dc;background:radial-gradient(ellipse at 50% 0,#3e5d5355,#102727 90%);border:1px solid color-mix(in srgb,var(--gem) 47%,#21383a);gap:5px;padding:12px 5px}
+.talent{display:flex;align-items:center;flex-direction:column;text-align:center;position:relative;color:#fff5dc;background:radial-gradient(ellipse at 50% 0,#3e5d5355,#102727 90%);border:1px solid var(--gem);border-color:color-mix(in srgb,var(--gem) 47%,#21383a);gap:5px;padding:12px 5px}
 .talent:disabled{opacity:1;cursor:default}
 .talent+.talent{margin-top:19px}
 .talent+.talent:before{content:"";position:absolute;top:-20px;left:50%;height:18px;border-left:2px dashed var(--gem)}
@@ -272,7 +272,7 @@ dialog.journal{width:min(764px,96vw);padding:0 20px 18px;border-color:#947a4e;ba
 .journal article em,.talent em{font-size:12px}
 .journal .won{border-color:#af8e51;background:linear-gradient(120deg,#494429aa,#18332f)}
 .journal progress{display:block;width:100%;height:6px;margin-top:7px;accent-color:#f9c960}
-.journal canvas{width:66px;background:radial-gradient(color-mix(in srgb,var(--glow) 34%,#162931),#101f26);border-radius:14px}
+.journal canvas{width:66px;background:radial-gradient(#1f3a42,#101f26);background:radial-gradient(color-mix(in srgb,var(--glow) 34%,#162931),#101f26);border-radius:14px}
 .journal .prefs{gap:5px}
 @media(max-width:360px){.prefs{gap:6px}.prefs button{padding:8px 2px;font-size:13px;white-space:nowrap}}
 .totals{margin:18px 0 8px}
@@ -336,13 +336,13 @@ dialog.trials{width:min(560px,94vw)}
 .focus-mode header{justify-content:center}
 #regions button:last-child{grid-column:auto}
 @media(min-width:901px){
- #options:not(:has(.manage)) .option{padding:5px 1px;min-height:69px}
+ #options:not(.managing) .option{padding:5px 1px;min-height:69px}
  #regions button{padding:11px 8px}
 }
 @media(max-width:900px) and (orientation:portrait){
- #options:not(:has(.manage)){grid-template-columns:repeat(4,minmax(0,1fr))}
- #options:not(:has(.manage)) .option{display:flex;flex-direction:column;font-size:13px;gap:0;padding:2px 0}
- #options:not(:has(.manage)) .option canvas{width:36px;height:36px}
+ #options:not(.managing){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #options:not(.managing) .option{display:flex;flex-direction:column;font-size:13px;gap:0;padding:2px 0}
+ #options:not(.managing) .option canvas{width:36px;height:36px}
  .option strong{padding:0}
  .home .prefs button{font-size:13px}
 }
@@ -358,11 +358,11 @@ dialog.trials{width:min(560px,94vw)}
 @media(prefers-reduced-motion:no-preference){#boss.arrive{animation:enter .4s ease-out}@keyframes enter{from{opacity:.2;transform:translate(-50%,-12px) scale(.85)}}}
 @media(orientation:landscape) and (max-height:480px) and (min-width:560px){
  .layout{grid-template-columns:minmax(0,1fr) 264px}
- #options:not(:has(.manage)){grid-template-columns:repeat(4,minmax(0,1fr))}
- #options:not(:has(.manage)) .option{display:flex;flex-direction:column;font-size:11px;gap:0;padding:2px 0}
+ #options:not(.managing){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #options:not(.managing) .option{display:flex;flex-direction:column;font-size:11px;gap:0;padding:2px 0}
  #options .option canvas{width:26px;height:26px}
  #options .option strong{padding:0}
- .board{width:min(100%,calc((100dvh - 133px)*1.615));justify-self:center}
+ .board{width:min(100%,calc((100vh - 133px)*1.615));width:min(100%,calc((100dvh - 133px)*1.615));justify-self:center}
  aside{gap:5px}
  #paths{font-size:11px}
 }
@@ -371,16 +371,17 @@ dialog.trials{width:min(560px,94vw)}
  main{padding-top:3px}header{margin-bottom:5px}
  .layout{gap:5px}aside{padding:7px;gap:4px}
  .stats,footer,.tactics{padding-block:4px}
- #options:not(:has(.manage)) .option{font-size:12px;padding:1px}
- #options:not(:has(.manage)) .option canvas{width:28px;height:28px}
+ #options:not(.managing) .option{font-size:12px;padding:1px}
+ #options:not(.managing) .option canvas{width:28px;height:28px}
  #buy,#next{min-height:38px;padding:5px}
  #history{margin:5px 0}
 }
 @media(max-height:695px) and (orientation:portrait) and (max-width:550px){
- aside:has(.option:not(.manage)) #paths{display:none}
+ aside #options:not(.managing)+#paths{display:none}
  header button,#frost{min-height:36px}
 }
 </style>
+<script src="../compat.js"></script>
 <link rel="stylesheet" href="../mobile.css">
 <script defer src="../mobile.js"></script>
 </head>

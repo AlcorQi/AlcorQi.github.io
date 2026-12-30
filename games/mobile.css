@@ -1,3 +1,6 @@
+/* 旧手机浏览器不认识 dvh，退回 vh */
+:root { --full-h:100vh }
+@supports (height:100dvh) { :root { --full-h:100dvh } }
 .touch-help { display:none }
 /* 弹窗里的返回按钮 */
 dialog a.leave { display:flex!important; box-sizing:border-box; width:100%; min-height:44px; margin-top:10px; align-items:center; justify-content:center; border:1px solid currentColor; border-radius:10px; color:inherit; font-size:15px; text-decoration:none; opacity:.85 }
@@ -63,7 +66,7 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   [data-game="shadow-alibi"] .case-tag, [data-game="shadow-alibi"] .room-icon { display:none }
   [data-game="shadow-alibi"] .intro { padding-block:20px; margin-block:0 }
   [data-game="shadow-alibi"] .intro h1 { font-size:clamp(23px,5vw,32px) }
-  [data-game="shadow-alibi"] .map { height:clamp(250px,38dvh,350px); min-height:0 }
+  [data-game="shadow-alibi"] .map { height:clamp(250px,calc(var(--full-h)*0.38),350px); min-height:0 }
   [data-game="shadow-alibi"] .actions { max-height:none }
   [data-game="shadow-alibi"] .action-card small { font-size:12px }
   [data-game="shadow-alibi"] .panel { scroll-margin-top:calc(58px + var(--top)) }
@@ -74,7 +77,8 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   [data-game="xiangqi"] .topbar { gap:6px; margin-bottom:6px; flex-wrap:nowrap }
   [data-game="xiangqi"] .brand { gap:5px }
   [data-game="xiangqi"] .brand a { white-space:nowrap; margin:0!important }
-  [data-game="xiangqi"] .brand p, [data-game="xiangqi"] .seal, .captives:not(:has(img,svg,span)) { display:none }
+  [data-game="xiangqi"] .brand p, [data-game="xiangqi"] .seal { display:none }
+  .captives:not(:has(img,svg,span)) { display:none }
   [data-game="xiangqi"] h1 { font-size:17px; letter-spacing:1px }
   [data-game="xiangqi"] .top-status { font-size:12px; padding:5px; white-space:nowrap }
   [data-game="xiangqi"] .layout { gap:8px }
@@ -83,7 +87,7 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   [data-game="xiangqi"] .panel-block { padding:8px }
   [data-game="xiangqi"] .panel-block:first-child h2 { display:none }
   [data-game="xiangqi"] .clock { padding:5px }
-  [data-game="xiangqi"] dialog { max-height:90dvh; overflow:auto }
+  [data-game="xiangqi"] dialog { max-height:calc(var(--full-h)*0.9); overflow:auto }
 }
 .screen-notice { position:fixed; z-index:9999; bottom:12%; left:50%; transform:translateX(-50%); width:max-content; max-width:90vw; padding:10px 14px; border-radius:10px; font:14px/1.4 system-ui; background:#11232fee; color:white; pointer-events:none }
 
@@ -103,19 +107,19 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   [data-game="xiangqi"] .brand h1 { display:none }
 }
 @media (orientation:landscape) and (max-height:540px) {
-  [data-game="xiangqi"] .layout { display:grid; grid-template-columns:min(50%,calc((100dvh - 85px - var(--bottom) - var(--top))*.89)) 1fr; justify-content:center; max-width:780px; margin:auto; align-items:start }
+  [data-game="xiangqi"] .layout { display:grid; grid-template-columns:min(50%,calc((var(--full-h) - 85px - var(--bottom) - var(--top))*.89)) 1fr; justify-content:center; max-width:780px; margin:auto; align-items:start }
   [data-game="xiangqi"] .board-col { position:sticky; top:4px; gap:3px }
   [data-game="kernel-panic"] { gap:4px; font-size:13px; padding-block:max(3px,var(--top)) 4px }
   [data-game="kernel-panic"] main { display:grid; grid-template-columns:2fr 1fr; gap:4px }
   #w-cpu { grid-column:2; grid-row:1/3 }
   #w-cpu #cores { grid-template-columns:1fr; gap:3px; padding:3px }
-  #cores .core { height:clamp(66px,22dvh,102px); padding:3px }
+  #cores .core { height:clamp(66px,calc(var(--full-h)*0.22),102px); padding:3px }
   #w-queue #queue { grid-template-columns:repeat(6,minmax(0,1fr)); padding:3px; gap:2px }
-  #queue .slot { height:clamp(56px,18dvh,88px) }
+  #queue .slot { height:clamp(56px,calc(var(--full-h)*0.18),88px) }
   #queue .card { padding:2px; gap:1px; font-size:12px; line-height:1.1 }
   #queue .who svg, #queue .need, #w-cpu small { display:none }
   #queue .pips i { height:7px }
-  #w-mem #mem { height:clamp(46px,14dvh,72px); margin:3px }
+  #w-mem #mem { height:clamp(46px,calc(var(--full-h)*0.14),72px); margin:3px }
   #w-mem .block { padding:1px; font-size:12px }
   #w-mem .actions { padding:2px }
   [data-game="kernel-panic"] .win>h2 { font-size:13px; padding:1px 6px }
@@ -138,24 +142,24 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   .shell .touch-controls { display:flex; gap:8px; padding:12px 5px 6px; margin:6px 0 0; align-items:center; justify-content:space-between; touch-action:none }
   .shell .dpad,.shell .dpad-mid { gap:5px; touch-action:none }
   .shell .pad-btn { width:clamp(50px,15vw,68px); height:clamp(50px,15vw,68px); font-size:24px; border-radius:16px; touch-action:none; box-shadow:0 3px #cad5df }
-  .shell .eat-btn { width:clamp(78px,23vw,108px); height:auto; aspect-ratio:1; border-radius:50%; flex:none; font-size:20px; color:white; background:#128743; box-shadow:0 5px #07552f; padding:0; touch-action:none }
+  .shell .eat-btn { width:clamp(78px,23vw,108px); height:clamp(78px,23vw,108px); border-radius:50%; flex:none; font-size:20px; color:white; background:#128743; box-shadow:0 5px #07552f; padding:0; touch-action:none }
   .shell .held { background:#155632; color:white; transform:translateY(3px); box-shadow:none }
-  .shell .canvas-wrap:has(.overlay:not(.hidden)) { aspect-ratio:auto }
+  .shell.asking.asking .canvas-wrap { aspect-ratio:auto }
   .shell .overlay:not(.hidden) { position:relative; padding:8px }
-  .shell .canvas-wrap:has(.overlay:not(.hidden)) canvas { position:absolute; inset:0; object-fit:cover }
+  .shell.asking.asking .canvas-wrap canvas { position:absolute; inset:0; object-fit:cover }
   .shell .overlay-card { padding:14px 10px }
   .shell .overlay-card h2 { font-size:21px; margin:0 }
   .shell .overlay-card p { font-size:13px; margin:8px 0 }
   .shell .mode-picker { margin:10px 0; gap:5px }
   .shell .mode-btn { padding:9px }
   .shell .start-btn { margin:0; min-height:46px }
-  .shell .stage-card:has(.overlay:not(.hidden)) .touch-controls { display:none }
+  .shell.asking.asking .stage-card .touch-controls { display:none }
 }
 @media (orientation:landscape) and (max-height:540px) {
   .shell .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:3px }
   .shell .title-group { display:none }
   .shell .stage-card { padding:0; position:relative; background:transparent; border:none; box-shadow:none }
-  .shell .canvas-wrap { width:min(calc(100% - 236px),calc((100dvh - 64px - var(--bottom) - var(--top))*1.5)); margin:auto }
+  .shell .canvas-wrap { width:min(calc(100% - 236px),calc((var(--full-h) - 64px - var(--bottom) - var(--top))*1.5)); margin:auto }
   .shell .touch-controls { position:absolute; inset:0; pointer-events:none; padding:0; margin:0; align-items:flex-end }
   .shell .dpad, .shell .eat-btn { pointer-events:auto }
   .shell .dpad { position:relative; width:135px; height:135px }
@@ -164,15 +168,15 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   .shell [data-key=down] { bottom:0; left:45px }
   .shell [data-key=left] { top:45px; left:0 }
   .shell [data-key=right] { top:45px; right:0 }
-  .shell .eat-btn { width:85px; margin:0 6px 14px 0 }
-  .shell .canvas-wrap:has(.overlay:not(.hidden)) { width:100%; max-width:700px }
+  .shell .eat-btn { width:85px; height:85px; margin:0 6px 14px 0 }
+  .shell.asking.asking .canvas-wrap { width:100%; max-width:700px }
   .shell .overlay-card { padding:8px; max-width:650px }
   .shell .mode-picker { grid-template-columns:repeat(3,1fr); margin:5px 0 }
   .shell .overlay-card p { margin:3px; line-height:1.4 }
   .shell .mode-btn { padding:6px }
   .shell .hud-panel .stats-grid { position:absolute; right:calc(10px + var(--right)); top:57px; width:96px; display:grid; grid-template-columns:1fr; padding:4px; gap:5px; text-align:center }
   .shell .stat-value { font-size:18px }
-  .shell .stat-note, .shell .time-track,.shell:has(.overlay:not(.hidden)) .hud-panel { display:none }
+  .shell .stat-note, .shell .time-track,.shell.asking.asking .hud-panel { display:none }
 }
 
 @media (any-pointer:coarse), (max-width:900px) {
@@ -196,24 +200,24 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
 }
 @media (orientation:landscape) and (max-height:540px) {
   #panel:not(:empty) { padding-block:12px; gap:6px; font-size:14px }
-  [data-game="xiangqi"] .piece { font-size:clamp(11px,3.8dvh,20px); border-width:2px }
+  [data-game="xiangqi"] .piece { font-size:clamp(11px,calc(var(--full-h)*0.038),20px); border-width:2px }
   [data-game="xiangqi"] .clock { display:flex; gap:2px; white-space:nowrap; font-size:10px; padding:3px 1px }
   [data-game="xiangqi"] .clocks { gap:3px }
   [data-game="xiangqi"] .clock .clock-time { font-size:11px }
   [data-game="xiangqi"] .btn-grid { grid-template-columns:repeat(3,1fr) }
   [data-game="xiangqi"] #btn-latest { grid-column:auto }
-  #cores .core { height:clamp(50px,calc((100dvh - 165px - var(--bottom))/3),106px); font-size:12px }
+  #cores .core { height:clamp(50px,calc((var(--full-h) - 165px - var(--bottom))/3),106px); font-size:12px }
   #cores .core .idle { font-size:12px }
   [data-game="kernel-panic"] .actions button { min-height:34px; padding:3px }
   #w-queue #queue, #w-mem #mem { margin:0 }
   [data-game="kernel-panic"] #hint { font-size:12px; padding:2px }
-  #w-queue .slot { height:clamp(50px,calc(30dvh - 45px),90px) }
+  #w-queue .slot { height:clamp(50px,calc(calc(var(--full-h)*0.3) - 45px),90px) }
   [data-game="infinite-defense"] header b { display:none }
   [data-game="infinite-defense"] main { max-width:none }
-  [data-game="infinite-defense"] .board { width:min(100%,calc((100dvh - 157px - var(--bottom) - var(--top))*1.615)) }
+  [data-game="infinite-defense"] .board { width:min(100%,calc((var(--full-h) - 157px - var(--bottom) - var(--top))*1.615)) }
   [data-game="infinite-defense"] aside { padding:4px; gap:3px }
   [data-game="infinite-defense"] #history { margin:2px }
-  .shell .canvas-wrap:not(:has(.overlay:not(.hidden))) { width:min(calc(100% - 250px),calc((100dvh - 64px - var(--bottom) - var(--top))*1.5)); left:14px }
+  .shell:not(.asking):not(.asking) .canvas-wrap { width:min(calc(100% - 250px),calc((var(--full-h) - 64px - var(--bottom) - var(--top))*1.5)); left:14px }
 }
 @media (orientation:portrait) and (max-height:660px) {
   [data-game="kernel-panic"] { gap:4px }
@@ -228,8 +232,8 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
 }
 
 @media (orientation:landscape) and (max-height:365px), (orientation:portrait) and (max-height:610px) {
-  [data-game="infinite-defense"] #options:not(:has(.manage)) .option { font-size:11px; line-height:1.1; min-height:44px; padding:1px }
-  [data-game="infinite-defense"] #options:not(:has(.manage)) .option canvas { width:20px; height:20px }
+  [data-game="infinite-defense"] #options:not(.managing) .option { font-size:11px; line-height:1.1; min-height:44px; padding:1px }
+  [data-game="infinite-defense"] #options:not(.managing) .option canvas { width:20px; height:20px }
   [data-game="infinite-defense"] #paths { display:none }
   [data-game="infinite-defense"] #info { font-size:11px }
   [data-game="infinite-defense"] .tactics button { min-height:34px; padding-block:3px }
@@ -247,7 +251,7 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
 }
 @media (max-height:610px) and (orientation:portrait) {
   [data-game="infinite-defense"] #buy, [data-game="infinite-defense"] #next { width:100%; font-size:12px }
-  [data-game="infinite-defense"] aside:has(.option:not(.manage)) { display:grid; grid-template-columns:1fr 1fr; gap:4px }
+  [data-game="infinite-defense"] aside.choosing.choosing { display:grid; grid-template-columns:1fr 1fr; gap:4px }
   [data-game="infinite-defense"] aside > :is(.top,#options,#paths,#info,#evolve) { grid-column:1/-1 }
 }
 @media (any-pointer:coarse), (max-width:900px) {
@@ -259,7 +263,7 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
 
 /* Landscape is always optional. Keep the original controls in landscape. */
 @media (orientation:portrait) {
-  .home .prefs:has(.landscape-play) .ordinary-full { display:none }
+  .home .prefs.wide-play.wide-play .ordinary-full { display:none }
   .home .prefs button.landscape-play { color:#ffe3a2; border-color:#be9b55; background:#394238; white-space:nowrap }
   #modal.win .landscape-play { background:#d7edf0; color:#103b5a }
 }
@@ -269,7 +273,7 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
 }
 dialog.turn-guide {
   --turn-accent:#ffd278; --turn-bg:#161b1a;
-  box-sizing:border-box; width:min(348px,90vw); max-height:90dvh; overflow:auto; margin:auto;
+  box-sizing:border-box; width:min(348px,90vw); max-height:calc(var(--full-h)*0.9); overflow:auto; margin:auto;
   border:1px solid #ffe6a838; padding:28px 22px 16px; border-radius:24px;
   background:radial-gradient(ellipse at 50% 0%,#ffc3541f,transparent 58%),var(--turn-bg);
   color:#fff7e7; box-shadow:0 20px 75px #0008; text-align:center; font:15px/1.6 system-ui,sans-serif;

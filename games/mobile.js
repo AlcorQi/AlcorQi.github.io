@@ -77,11 +77,12 @@
     button.textContent = body.classList.contains('expanded') ? '退出全屏' : '横屏游玩'
     button.onclick = () => body.classList.contains('expanded') ? toggle() : enter(true)
     host.append(button)
+    host.closest('.prefs')?.classList.add('wide-play')
   }
   // 弹窗打开时，左上角的返回链接还看得见却被盖住。点到它的位置就照样返回
   document.addEventListener('click', e => {
     const dialog = e.target
-    if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return
+    if (dialog.tagName !== 'DIALOG' || !dialog.open) return
     const box = dialog.getBoundingClientRect(), hit = (r, pad) => e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad
     if (hit(box, 0)) return
     const back = document.querySelector('header a[href$="index.html#games"]')
