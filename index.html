@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="康宇轩（Yuxuan Kang）个人主页 — 北京工业大学计算机学院，学术论文、学科竞赛、科研立项、软件著作权与交互式小游戏作品集。" />
+  <title>康宇轩 · Yuxuan Kang | 个人主页</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='26'%3EYK%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem("yk_theme_v2");
+      document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#overview">
+        <span class="brand-monogram">YK</span>
+        <span class="brand-name">康宇轩 <small>Yuxuan Kang</small></span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#overview">概览</a>
+        <a href="#publications">学术论文</a>
+        <a href="#achievements">成果与荣誉</a>
+        <a href="#games">互动作品</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-theme" class="icon-toggle" type="button" aria-label="切换亮色或暗色主题" title="切换明暗主题">
+          <span class="icon-sun" aria-hidden="true">☀</span>
+          <span class="icon-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: Luminous Bento Hero & Academic Overview -->
+    <section id="overview" class="bento-hero" aria-label="个人概览">
+      <article class="bento-card hero-identity reveal" style="--delay:0ms">
+        <div class="hero-top">
+          <div class="identity-row">
+            <div class="avatar-badge" aria-hidden="true">
+              <span>康</span>
+            </div>
+            <div>
+              <h1 class="hero-name">
+                <span id="profile-name"></span>
+                <span class="hero-en" id="profile-en"></span>
+              </h1>
+              <p class="hero-role" id="profile-role"></p>
+            </div>
+          </div>
+
+          <p class="hero-bio" id="profile-bio"></p>
+        </div>
+
+        <div class="hero-links" id="hero-links"></div>
+      </article>
+
+      <article class="bento-card hero-metrics reveal" style="--delay:60ms" aria-label="核心成果数据">
+        <div class="card-kicker">HIGHLIGHTS · 成果速览</div>
+        <div class="metrics-grid" id="metrics-grid"></div>
+      </article>
+
+      <article class="bento-card edu-card reveal" style="--delay:110ms">
+        <div class="card-head-row">
+          <div class="card-kicker">EDUCATION · 教育背景</div>
+          <span class="mini-pill">BJUT</span>
+        </div>
+        <h2 class="card-title" id="edu-school"></h2>
+        <p class="edu-sub" id="edu-college"></p>
+        <p class="edu-degree" id="edu-degree"></p>
+        <ul class="bullet-list" id="edu-highlights"></ul>
+        <h3 class="card-kicker experience-heading">EXPERIENCE · 项目与实习</h3>
+        <div id="experiences"></div>
+      </article>
+
+      <article class="bento-card skills-card reveal" style="--delay:160ms">
+        <div class="card-kicker"><span>RESEARCH INTERESTS & TECH STACK ·</span> <span>研究兴趣与技术栈</span></div>
+        <div class="interests-row" id="interests-row"></div>
+        <div class="skills-groups" id="skills-groups"></div>
+      </article>
+    </section>
+
+    <!-- Section 2: Publications -->
+    <section id="publications" class="page-section reveal" style="--delay:200ms">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">PUBLICATIONS</span>
+          <h2>学术论文</h2>
+        </div>
+        <p class="section-note">医学人工智能 · 多维生理时序建模</p>
+      </div>
+      <div id="publications-list" class="pub-list"></div>
+    </section>
+
+    <!-- Section 3: Competitions, Grants & Software Copyrights -->
+    <section id="achievements" class="page-section reveal" style="--delay:240ms">
+      <div class="section-head section-head-wrap">
+        <div>
+          <span class="section-eyebrow">HONORS · GRANTS · COPYRIGHTS</span>
+          <h2>成果与荣誉</h2>
+        </div>
+        <div class="filter-bar" id="achievement-filters" role="group" aria-label="成果分类筛选"></div>
+      </div>
+      <div id="achievements-grid" class="achievements-grid"></div>
+    </section>
+
+    <!-- Section 4: Playable Games & Side Projects -->
+    <section id="games" class="page-section reveal" style="--delay:280ms">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">INTERACTIVE PLAYGROUND</span>
+          <h2>互动作品</h2>
+        </div>
+        <p class="section-note">课余做的小游戏，可在浏览器中试玩</p>
+      </div>
+      <div id="games-grid" class="games-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>© <span id="footer-year"></span> 康宇轩 · Yuxuan Kang · 个人学术与作品主页</p>
+      <div class="footer-right">
+        <a href="#overview">回到顶部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0f10">
+<title>回家吃饭</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161c1b'/%3E%3Crect x='9' y='7' width='14' height='18' fill='%23ffc65c'/%3E%3Cpath d='M16 7v18M9 15h14' stroke='%23161c1b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="view" aria-label="老楼"></canvas>
+<canvas id="view3" aria-label="老楼三楼" hidden></canvas>
+<p id="voice" aria-live="polite"></p>
+<p id="radio" aria-live="polite"></p>
+<p id="hint" role="status"></p>
+<div id="touch" hidden>
+  <i id="stick"><b></b></i>
+  <button data-k="grab">抓</button><button data-k="down">蹲</button><button data-k="jump">跳</button>
+</div>
+<button id="menu" hidden>暂停</button>
+<section id="panel"></section>
+<script type="module" src="./ui.js"></script>
+</body>
+</html>

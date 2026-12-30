@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200">
+<defs>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#7fe0e4"/><stop offset=".5" stop-color="#2f97c0"/><stop offset="1" stop-color="#1b4f8a"/></linearGradient>
+<g id="f"><path d="M-14 0Q-24-4-29-13Q-24 0-29 13Q-24 4-14 0"/><path d="M-9-9Q0-22 10-8Z"/><ellipse rx="23" ry="13" fill="var(--a)"/></g>
+<g id="e"><circle cx="14" cy="-2" r="4.4" fill="#fff"/><circle cx="15" cy="-2" r="2.5" fill="#14252e"/></g>
+</defs>
+<path fill="url(#w)" d="M0 0h560v200H0z"/>
+<path fill="#fff" fill-opacity=".13" d="M70 0h45L25 200h-90zM220 0h50l-90 200h-90zM400 0h45l-90 200h-90zM540 0h50l-90 200h-90z"/>
+<path fill="#174273" d="M0 200v-26q60-20 130-6t150 2 150-4 130 8v26z"/>
+<g fill="none" stroke-linecap="round" stroke-width="8"><path stroke="#ff7d8f" d="M58 176q0-24-16-38M58 176q2-26 18-42M58 170v-44"/><path stroke="#3fb07a" d="M498 178q-12-28 2-60M512 178q12-22 2-46M484 178q-10-14-4-34"/></g>
+<!-- 潜艇和猫船长 -->
+<g transform="translate(272 98) scale(1.62)"><ellipse cx="-46" cy="2" rx="5" ry="16" fill="#ffc23d"/><path fill="#33535f" d="M-46-3h12v9h-12z"/><path fill="#c93d25" d="M-32-8l-14-16 22 6z"/><rect x="-13" y="-36" width="27" height="20" rx="7" fill="#e8573a"/><path fill="none" stroke="#33535f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M6-34v-12h10"/><ellipse rx="40" ry="25" fill="#f0623f"/><path fill="#d1482a" d="M-39 6a39 21 0 0 0 78 0z"/><ellipse cx="-10" cy="-14" rx="15" ry="4" fill="#fff" fill-opacity=".25" transform="rotate(-8 -10 -14)"/><circle cx="12" cy="-3" r="17" fill="#ffd45c"/><circle cx="12" cy="-3" r="13" fill="#bdeef5"/><path fill="#f7a94a" d="M2 1l1-14 7 6h5l7-6v14a10 9 0 0 1-20 0z"/><g fill="#2b2118"><circle cx="8.5" r="1.6"/><circle cx="16" r="1.6"/></g><ellipse cx="12.3" cy="4" rx="1.5" ry="1" fill="#d9605a"/><circle cx="-18" r="4.5" fill="#ffd45c"/><circle cx="-18" r="2.6" fill="#8fd3de"/><rect x="34" y="6" width="11" height="10" rx="3" fill="#ffd45c"/></g>
+<g transform="translate(414 74) scale(-1 1)"><g fill="#e9541f" style="--a:#ff8a3c"><use href="#f"/></g><path fill="#fff" d="M2-12.9h5v25.8H2zM-11-11.4h4v22.8h-4z"/><use href="#e"/></g>
+<g transform="translate(446 134) scale(-.9 .9)"><g fill="#ffd23f" style="--a:#3f7df0"><use href="#f"/></g><path fill="#1d3fa8" d="M2-12.9h5v25.8H2z"/><use href="#e"/></g>
+<g transform="translate(136 82)"><g fill="#ff9f1c" style="--a:#ffd43b"><use href="#f"/></g><use href="#e"/><path fill="#fff6c2" d="M28-20l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM-30 14l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z"/></g>
+<g fill="#d8fbff" fill-opacity=".3" stroke="#eafeff" stroke-width="2"><circle cx="178" cy="142" r="11"/><circle cx="196" cy="118" r="5"/><circle cx="158" cy="40" r="7"/><circle cx="372" cy="36" r="6"/></g>
+</svg>

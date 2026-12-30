@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>僵尸大战植物 · Web Canvas 版</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <a class="back-pill" href="../../index.html#games">← 返回主页</a>
+        <div class="title-group">
+          <h1>僵尸大战植物</h1>
+          <span class="subtitle">大一纯手写 C++ / EasyX 原作 · HTML5 Canvas 网页移植版</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="切换音效">🔊 音效：开</button>
+        <button id="btn-pause" class="icon-btn" type="button" disabled>⏸ 暂停</button>
+        <button id="btn-restart" class="primary-btn" type="button">↻ 重新开始</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" width="900" height="600" aria-label="僵尸大战植物游戏画布"></canvas>
+
+          <div id="overlay" class="overlay">
+            <div class="overlay-card">
+              <div class="badge" id="overlay-badge">FRESHMAN HAND-CODED · CANVAS PORT</div>
+              <h2 id="overlay-title">僵尸大战植物</h2>
+              <p id="overlay-desc">
+                扮演一只向草坪左侧突围的僵尸：躲避豌豆射击，吃掉太阳花延续时间，吃掉豌豆射手累积积分，在倒计时归零前突破防线即可获胜！
+              </p>
+
+              <div class="mode-picker" id="mode-picker">
+                <button type="button" class="mode-btn active" data-mode="classic">
+                  <strong>经典原版</strong>
+                  <span>15 秒 · 还原 C++ 设定</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="casual">
+                  <strong>轻松体验</strong>
+                  <span>25 秒 · 初始 +100 分容错</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="hard">
+                  <strong>火力挑战</strong>
+                  <span>14 秒 · 射速加倍</span>
+                </button>
+              </div>
+
+              <div id="loading-bar" class="loading-bar">
+                <div class="loading-track"><div id="loading-fill" class="loading-fill"></div></div>
+                <span id="loading-text">正在加载原版精灵素材…</span>
+              </div>
+
+              <button id="btn-start" class="start-btn" type="button" disabled>开始突围</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-controls" aria-label="触屏与点击控制">
+          <div class="dpad">
+            <button type="button" class="pad-btn" data-key="up" aria-label="上移一行">↑</button>
+            <div class="dpad-mid">
+              <button type="button" class="pad-btn" data-key="left" aria-label="向左前进">←</button>
+              <button type="button" class="pad-btn" data-key="down" aria-label="下移一行">↓</button>
+              <button type="button" class="pad-btn" data-key="right" aria-label="向右后退">→</button>
+            </div>
+          </div>
+          <button type="button" class="eat-btn" id="btn-eat">啃咬植物 (E / 空格)</button>
+        </div>
+      </section>
+
+      <aside class="hud-panel">
+        <div class="bento-card stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">剩余时间</span>
+            <strong class="stat-value" id="hud-time">15.0s</strong>
+            <div class="time-track"><div class="time-bar" id="hud-time-bar"></div></div>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">当前积分</span>
+            <strong class="stat-value accent" id="hud-score">0</strong>
+            <span class="stat-note">历史最佳：<b id="hud-best">0</b></span>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <h3>战况统计</h3>
+          <ul class="mini-stats">
+            <li><span>🌻 吃掉太阳花（+2s）</span><strong id="stat-sun">0</strong></li>
+            <li><span>🌱 吃掉射手（+100分）</span><strong id="stat-pea">0</strong></li>
+            <li><span>💥 躲避 / 受击次数</span><strong id="stat-hit">0</strong></li>
+          </ul>
+        </div>
+
+        <div class="bento-card">
+          <h3>操作指南</h3>
+          <div class="key-list">
+            <div><kbd>W</kbd><kbd>S</kbd> 或 <kbd>↑</kbd><kbd>↓</kbd><span>上下切换草坪行</span></div>
+            <div><kbd>A</kbd><kbd>D</kbd> 或 <kbd>←</kbd><kbd>→</kbd><span>左右移动突围</span></div>
+            <div><kbd>E</kbd> 或 <kbd>Space</kbd><span>吃掉面前植物</span></div>
+            <div><kbd>P</kbd> / <kbd>R</kbd><span>暂停 / 重新开始</span></div>
+          </div>
+        </div>
+
+        <div class="bento-card rules-card">
+          <h3>原版规则速览</h3>
+          <p>
+            • 积分低于 <b>0</b> 或时间归零即判定失败；<br />
+            • 被普通/寒冰豌豆击中会扣除 <b>100 分</b>；<br />
+            • 先吃掉射手攒分或灵巧走位，冲过最左侧防线即获胜。
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>

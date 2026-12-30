@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101722" />
+    <meta name="description" content="影子证词：一款安排时间线、制造不在场证明的反向侦探游戏。" />
+    <title>影子证词｜反向侦探</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand"><a href="../../index.html#games" style="color:#9eb2cc;text-decoration:none;font-size:13px;padding:4px 10px;border:1px solid rgba(255,255,255,0.14);border-radius:999px;margin-right:8px;transition:all .18s ease;" onmouseover="this.style.color='#fff';this.style.borderColor='rgba(255,255,255,0.35)'" onmouseout="this.style.color='#9eb2cc';this.style.borderColor='rgba(255,255,255,0.14)'">← 返回主页</a><span class="brand-mark">◆</span><span>影子证词 <small>THE ALIBI</small></span></div>
+        <div class="top-right"><span class="case-tag">CASE 001 · 停电后的博物馆</span><button class="text-button" id="resetTop">重新开始 ↗</button></div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="eyebrow"><span class="live-dot"></span> 可玩的案件原型 · 单人推理策略</div>
+          <h1>真相已经发生。<br /><em>现在，改写别人看到的版本。</em></h1>
+          <p>你要在 21:25—21:40 的停电期间取走展品。安排一小时内的行动，留下足够可信的证词，并在侦探调查时守住你的故事。</p>
+        </section>
+
+        <section class="briefing" aria-label="案件说明">
+          <div class="brief-icon">✦</div>
+          <div><strong>你的任务</strong><span>借到员工门禁卡 → 停电时进入展厅取画 → 处理证据。每个行动花费 5 分钟，只能移动到相邻房间。</span></div>
+          <div class="brief-time">21:00 <span>—</span> 22:00</div>
+        </section>
+
+        <div class="dashboard">
+          <section class="panel map-panel">
+            <div class="panel-heading"><div><span class="section-num">01 /</span><h2>博物馆平面图</h2></div><span class="subtle">相邻房间可通行</span></div>
+            <div id="map" class="map" aria-label="博物馆平面图"></div>
+            <div class="map-legend"><span><i class="legend-dot player"></i>你的位置</span><span><i class="legend-dot target"></i>案发现场</span><span><i class="legend-dot path"></i>可前往</span></div>
+          </section>
+
+          <section class="panel action-panel">
+            <div class="panel-heading"><div><span class="section-num">02 /</span><h2 id="actionHeading">安排下一步</h2></div><span class="time-pill" id="timePill">21:00</span></div>
+            <div id="status" class="status"></div>
+            <div id="actions" class="actions"></div>
+            <div id="phaseControls" class="phase-controls"></div>
+          </section>
+        </div>
+
+        <section class="panel timeline-panel">
+          <div class="panel-heading"><div><span class="section-num">03 /</span><h2>你的行动时间线</h2></div><span class="subtle" id="progressLabel">0 / 12 个时段</span></div>
+          <div id="timeline" class="timeline"></div>
+          <div class="timeline-note"><span class="blackout-dot"></span> 停电窗口：21:25—21:40 · 展厅监控在这段时间失效</div>
+        </section>
+
+        <section class="panel evidence-panel" id="evidencePanel">
+          <div class="panel-heading"><div><span class="section-num">04 /</span><h2>侦探的证据板</h2></div><span class="subtle">调查开始后逐条公开</span></div>
+          <div id="evidence" class="evidence-grid"></div>
+        </section>
+      </main>
+      <footer>影子证词 · 可玩原型 · 每次选择都会改变证据链</footer>
+    </div>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>

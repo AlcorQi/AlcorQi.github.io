@@ -1,0 +1,191 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: light;
+  --desk: #0b7272; --face: #cfd1cb; --lit: #fff; --shade: #83867f; --edge: #1c1f1e;
+  --title: #14308f; --ink: #161918; --soft: #474c49;
+  --ok: #37d67a; --warn: #ffc928; --bad: #ff4d3d;
+  --mono: Consolas, "Cascadia Mono", Menlo, "Microsoft YaHei", monospace;
+  --raise: inset 2px 2px 0 var(--lit), inset -2px -2px 0 var(--shade);
+  --sink: inset 2px 2px 0 var(--shade), inset -2px -2px 0 var(--lit);
+}
+html { background: var(--desk) }
+body {
+  margin: 0 auto; padding: 10px 14px; max-width: 1080px; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; gap: 10px;
+  color: var(--ink); font: 15px/1.4 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+h1, h2, p { margin: 0 }
+b, .num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+button {
+  font: inherit; color: inherit; background: var(--face); border: 2px solid var(--edge); border-radius: 0;
+  box-shadow: var(--raise); padding: 6px 14px; min-height: 40px; cursor: pointer; touch-action: manipulation;
+}
+button:active:enabled, button[aria-pressed=true]:not(#sound) { box-shadow: var(--sink) }
+button:disabled { color: #6d716c; cursor: default }
+button:focus-visible, a:focus-visible { outline: 3px solid #ffe14d; outline-offset: 1px }
+
+header { display: flex; align-items: center; gap: 14px; color: #fff }
+header a { color: #d9f3ef; text-decoration: none; padding: 8px 0 }
+header h1 { font-size: 20px; letter-spacing: 2px; flex: 1 }
+header .tools { display: flex; gap: 6px; color: var(--ink) }
+
+.vitals { display: flex; gap: 10px }
+.vitals > div {
+  display: flex; align-items: center; gap: 10px; background: var(--face); padding: 7px 12px;
+  border: 2px solid var(--edge); box-shadow: var(--raise);
+}
+.vitals span { font-size: 13px; color: var(--soft); white-space: nowrap }
+.vitals b { font-size: 21px; line-height: 1.2 }
+.stability { flex: 1; position: relative }
+.stability b { min-width: 2ch; text-align: right }
+#score { min-width: 4ch; text-align: right }
+#meter { flex: 1; height: 20px; padding: 3px; background: #fff; box-shadow: var(--sink) }
+#meter i {
+  display: block; height: 100%; width: 100%;
+  background: repeating-linear-gradient(90deg, var(--fill, #14308f) 0 9px, transparent 9px 12px);
+}
+.danger #meter i { --fill: #cf1f12 }
+.danger #stability { color: #b3170b }
+#delta { position: absolute; right: 12px; top: 100%; font: 700 20px var(--mono); color: #fff; opacity: 0; pointer-events: none; z-index: 5; background: #b3170b; padding: 0 8px }
+#delta.show { animation: delta 1.3s }
+@keyframes delta { 0% { opacity: 0; transform: translateY(-14px) } 12%, 70% { opacity: 1; transform: none } 100% { opacity: 0 } }
+
+.win { background: var(--face); border: 2px solid var(--edge); box-shadow: var(--raise), 5px 6px 0 #00000038; padding: 4px }
+.win > h2 {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  background: var(--title); color: #fff; font-size: 15px; padding: 4px 9px;
+}
+.win > h2 small { font-weight: 400; font-size: 13px; color: #d3dcff }
+main { display: grid; gap: 12px }
+
+/* 队列 */
+#queue { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 8px 4px 4px }
+.slot { height: 104px; background: #b9bcb5; box-shadow: var(--sink) }
+.card {
+  width: 100%; height: 100%; min-height: 0; padding: 7px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+  background: var(--c); text-align: left; touch-action: none; animation: arrive .22s ease-out;
+}
+@keyframes arrive { from { transform: translateY(-16px); opacity: 0 } }
+.who { display: flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; overflow: hidden }
+.who svg { flex: none; width: 24px; height: 24px }
+.card .need { font-size: 13px; display: flex; justify-content: space-between }
+.pips { display: flex; gap: 2px }
+.pips i { flex: 0 1 13px; height: 11px; background: #ffffffb0; border: 1.5px solid var(--edge) }
+.patience { display: block; height: 9px; background: #1c1f1e; padding: 2px }
+.patience i { display: block; height: 100%; background: var(--ok); transform-origin: left }
+.mid .patience i { background: var(--warn) }
+.low .patience i { background: var(--bad) }
+/* 只有还在等的才闪；已经在运行的正在恢复耐心，不用催 */
+.low:not(.running, .core) { animation: low .5s steps(2) infinite }
+@keyframes low { 50% { border-color: #e02314; outline: 3px solid #e02314 } }
+
+/* 内存 */
+#mem {
+  position: relative; height: 96px; margin: 8px 4px 0; box-shadow: 0 0 0 2px var(--edge);
+  background: repeating-linear-gradient(90deg, #f4f5f0 0 calc(100% / 16 - 2px), #a9ada5 calc(100% / 16 - 2px) calc(100% / 16));
+}
+.block {
+  position: absolute; top: 0; height: 100%; min-height: 0; padding: 6px 5px 5px; overflow: hidden; touch-action: none;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; background: var(--c);
+  transition: left .32s cubic-bezier(.3, 0, .2, 1); animation: arrive .18s ease-out;
+}
+.block .who { justify-content: center; font-size: 14px }
+.block .rest { font: 700 14px var(--mono); text-align: center; white-space: nowrap }
+.block.running { background-image: repeating-linear-gradient(-45deg, #ffffff59 0 8px, transparent 8px 16px); background-size: 22.63px 22.63px; animation: run .7s linear infinite }
+@keyframes run { to { background-position: 22.63px 0 } }
+.paused .block.running, .defragging .block.running { animation-play-state: paused }
+.ghost { position: absolute; top: 0; height: 100%; border: 3px dashed #0a7a36; background: #37d67a66; pointer-events: none; z-index: 3 }
+.ghost.no { border-color: #b3170b; background: #ff4d3d66 }
+.actions { display: flex; gap: 8px; padding: 8px 4px 4px }
+.actions button { flex: 1 }
+#kill[aria-pressed=true] { background: #b3170b; color: #fff; box-shadow: none }
+#kill.over { background: #b3170b; color: #fff }
+.killing .card, .killing .block, .killing .core:not(.empty) { cursor: crosshair; outline: 3px dashed #b3170b; outline-offset: -5px }
+.call { animation: call .9s ease-in-out infinite }
+@keyframes call { 50% { outline: 5px solid #ffe14d; outline-offset: 0 } }
+
+/* CPU */
+#cores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 4px 4px }
+.core {
+  height: 108px; min-height: 0; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+  text-align: left; background: var(--c, #f4f5f0); touch-action: none; overflow: hidden;
+}
+.core .tag { display: flex; justify-content: space-between; font-size: 13px }
+.core.empty { background: #f4f5f0; cursor: default; box-shadow: var(--sink) }
+.core.empty .idle { margin: auto; color: var(--soft); text-align: center; font-size: 14px }
+.core.locked { background: #aeb1aa }
+.core.over { outline: 4px dashed #0a7a36; outline-offset: -4px }
+.progress { height: 13px; background: #fff; border: 2px solid var(--edge) }
+.progress i { display: block; height: 100%; background: var(--title); transform-origin: left }
+
+#hint { min-height: 42px; padding: 9px 12px; background: #fffbd8; border: 2px solid var(--edge); font-size: 15px }
+#hint.bad { background: #ffd9d3 }
+.drag {
+  position: fixed; z-index: 20; pointer-events: none; left: 0; top: 0; display: flex; align-items: center; justify-content: center;
+  height: 54px; background: var(--c); border: 2px solid var(--edge); box-shadow: 5px 6px 0 #00000040; opacity: .92; font-weight: 700; gap: 6px;
+}
+.drag svg { width: 24px; height: 24px }
+.dragging { opacity: .4 }
+
+/* 对话框 */
+dialog.win { width: min(470px, 94vw); padding: 4px; color: inherit }
+dialog::backdrop { background: #00282899 }
+dialog .body { padding: 14px 14px 10px; display: grid; gap: 12px }
+dialog ol { margin: 0; padding-left: 22px; display: grid; gap: 7px }
+dialog .row { display: flex; gap: 8px; flex-wrap: wrap }
+dialog .row button { flex: 1; white-space: nowrap }
+.primary { font-weight: 700 }
+kbd { font: 700 13px var(--mono); border: 1.5px solid var(--edge); padding: 0 5px; background: #fff }
+
+/* 结算 */
+#over { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0a2a9c; color: #fff; font: 16px/1.65 var(--mono); padding: 24px }
+#over[hidden] { display: none }
+#over .sheet { max-width: 660px; margin: max(0px, 6vh) auto 0; display: grid; gap: 18px }
+#over h2 { justify-self: start; font-size: 21px; background: #d4d8ea; color: #0a2a9c; padding: 0 12px }
+#over dl { margin: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 18px }
+#over dt { font-size: 14px; color: #c4cffa; grid-row: 1 } #over dd { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3 }
+#over ul { margin: 0; padding: 0; list-style: none; font-size: 15px }
+#over li { display: flex; gap: 12px } #over li span:nth-child(2) { flex: 1 }
+#over button { justify-self: start; background: #fff; color: #0a2a9c; border: 0; box-shadow: none; font-weight: 700; padding: 10px 26px }
+#over a { color: inherit }
+#over .go { display: flex; gap: 22px; align-items: center }
+#over.off { background: #000; color: #ffab2e }
+#over.off h2 { background: none; color: inherit; padding: 0; font-size: clamp(22px, 5vw, 32px); font-weight: 400 }
+#over.off dt { color: #d3994a }
+#over.off button { background: #ffab2e; color: #000 }
+.hit { animation: hit .28s }
+@keyframes hit { 25% { transform: translate(-5px, 2px) } 50% { transform: translate(5px, -2px) } 75% { transform: translate(-3px, 0) } }
+
+@media (max-width: 700px) {
+  body { padding: 6px 8px; gap: 7px; font-size: 14px }
+  header { gap: 8px } header h1 { font-size: 16px; letter-spacing: 0 } header a { font-size: 13px }
+  header .tools { gap: 4px } header .tools button { padding: 4px 8px; font-size: 13px }
+  .vitals { gap: 5px } .vitals > div { padding: 4px 8px; gap: 6px }
+  .vitals b { font-size: 17px } .read span { display: none } #meter { height: 16px }
+  main { gap: 8px }
+  .win > h2 { font-size: 14px; padding: 2px 8px }
+  #queue { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px 2px 2px }
+  .slot { height: 68px } .card { padding: 4px 6px; gap: 2px; line-height: 1.25 } .card .need { font-size: 12px; white-space: nowrap } .pips i { height: 9px }
+  .who svg { width: 20px; height: 20px } .card .who svg { width: 16px; height: 16px } .patience { height: 8px }
+  #mem { height: 80px; margin: 6px 2px 0 } .block { padding: 4px 2px 3px } .block .who { font-size: 12px; gap: 3px }
+  .block .rest { font-size: 13px }
+  .block.tiny .who span { display: none }
+  .actions { padding: 6px 2px 2px }
+  #cores { gap: 4px; padding: 5px 2px 2px } .core { height: 92px; padding: 5px 6px } .core .tag { font-size: 12px }
+  .core.empty .idle { font-size: 13px }
+  #hint { padding: 7px 10px; font-size: 14px; min-height: 52px }
+  #over { padding: 18px; font-size: 14px } #over dl { grid-template-columns: repeat(4, auto); gap: 0 8px } #over dd { font-size: 21px }
+}
+/* 最窄的手机：格数已由小方块表示，只留时长 */
+/* 四个按钮放不下标题时，让出标题：开机对话框里已经有游戏名 */
+@media (max-width: 480px) {
+  header { justify-content: space-between } header a { white-space: nowrap }
+  header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  header .tools button { white-space: nowrap; padding: 4px 6px }
+}
+@media (max-width: 360px) { .card .need span:first-child { display: none } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important }
+  .low:not(.running, .core) { outline: 3px solid #e02314 } .call { outline: 4px solid #ffe14d }
+}

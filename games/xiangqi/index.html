@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>中国象棋</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=ZCOOL+XiaoWei&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-1JI-UNFg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-9lnbpjXF.css">
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <a href="../../index.html#games" style="color:inherit;text-decoration:none;font-size:13px;padding:4px 10px;border:1px solid currentColor;border-radius:999px;opacity:.75;margin-right:8px;">← 返回主页</a><span class="seal">楚</span>
+          <div>
+            <h1>中国象棋</h1>
+            <p>Xiangqi</p>
+          </div>
+        </div>
+        <div class="top-status" id="status-line">红方走棋</div>
+      </header>
+
+      <main class="layout">
+        <section class="board-col">
+          <div class="clocks">
+            <div class="clock black" id="clock-top">
+              <span class="clock-name" id="name-top">黑方</span>
+              <span class="clock-time" id="time-top">--:--</span>
+            </div>
+            <div class="clock red" id="clock-bottom">
+              <span class="clock-name" id="name-bottom">红方</span>
+              <span class="clock-time" id="time-bottom">--:--</span>
+            </div>
+          </div>
+          <div id="board-host"></div>
+          <div class="captives">
+            <div id="captured-top" class="captured-row"></div>
+            <div id="captured-bottom" class="captured-row"></div>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-block">
+            <h2>对局</h2>
+            <div class="meta" id="meta-line">本地双人 · 不计时</div>
+            <div class="btn-grid">
+              <button type="button" id="btn-new">新局</button>
+              <button type="button" id="btn-pause">暂停</button>
+              <button type="button" id="btn-undo">悔棋</button>
+              <button type="button" id="btn-hint">提示</button>
+              <button type="button" id="btn-resign">认输</button>
+              <button type="button" id="btn-draw">求和</button>
+              <button type="button" id="btn-latest">最新</button>
+            </div>
+            <label class="field" id="wrap-live-diff">
+              电脑难度
+              <select id="live-diff">
+                <option value="easy">入门</option>
+                <option value="normal" selected>普通</option>
+                <option value="hard">高手</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="panel-block">
+            <h2>着法</h2>
+            <ol class="moves" id="move-list"></ol>
+          </div>
+
+          <div class="panel-block fen-block">
+            <h2>局面 FEN</h2>
+            <textarea id="fen-input" spellcheck="false" rows="3"></textarea>
+            <div class="btn-row">
+              <button type="button" id="btn-copy-fen">复制</button>
+              <button type="button" id="btn-apply-fen">导入</button>
+              <button type="button" id="btn-export">导出棋谱</button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>设置</h2>
+            <label class="check"><input type="checkbox" id="opt-sound" checked /> 音效</label>
+            <label class="check"><input type="checkbox" id="opt-legal" checked /> 显示合法着点</label>
+            <label class="check"><input type="checkbox" id="opt-check" checked /> 将军高亮</label>
+            <label class="field">
+              棋盘朝向
+              <select id="opt-flip">
+                <option value="auto">自动（人机时己方在下）</option>
+                <option value="red">红方在下</option>
+                <option value="black">黑方在下</option>
+              </select>
+            </label>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="modal hidden" id="modal-new">
+      <div class="dialog">
+        <h2>开始新局</h2>
+        <label class="field">
+          模式
+          <select id="new-mode">
+            <option value="ai">人机对弈</option>
+            <option value="local">本地双人</option>
+          </select>
+        </label>
+        <label class="field" id="wrap-side">
+          我方执
+          <select id="new-side">
+            <option value="red">红</option>
+            <option value="black">黑</option>
+          </select>
+        </label>
+        <label class="field" id="wrap-diff">
+          难度
+          <select id="new-diff">
+            <option value="easy">入门</option>
+            <option value="normal" selected>普通</option>
+            <option value="hard">高手</option>
+          </select>
+        </label>
+        <label class="field">
+          计时
+          <select id="new-time">
+            <option value="0">不计时</option>
+            <option value="300">5 分钟</option>
+            <option value="600" selected>10 分钟</option>
+            <option value="1200">20 分钟</option>
+          </select>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="ghost" id="btn-cancel-new">取消</button>
+          <button type="button" class="primary" id="btn-start">开始</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-over">
+      <div class="dialog">
+        <h2 id="over-title">对局结束</h2>
+        <p id="over-detail"></p>
+        <div class="btn-row">
+          <button type="button" class="primary" id="btn-over-new">再来一局</button>
+          <button type="button" class="ghost" id="btn-over-close">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-draw">
+      <div class="dialog">
+        <h2>对方求和</h2>
+        <p>是否同意和棋？</p>
+        <div class="btn-row">
+          <button type="button" class="ghost" id="btn-draw-no">拒绝</button>
+          <button type="button" class="primary" id="btn-draw-yes">同意</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-pause">
+      <div class="dialog">
+        <h2>暂停中</h2>
+        <p>计时已停，棋盘锁定。方便去厕所，回来点继续。</p>
+        <div class="btn-row">
+          <button type="button" class="primary" id="btn-resume">继续对局</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+  </body>
+</html>
+
