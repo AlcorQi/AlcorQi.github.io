@@ -144,4 +144,4 @@ function hud() {
 }
 $('.fire').innerHTML = sp('easy')
 let was = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = Math.min(.05, (t - was) / 1000); was = t; let left = dt; do { const q = Math.min(left, 1 / 50); if (left <= 1 / 50) { tick(q); break } if (b && live) b.tick(q); left -= q } while (left > 0) }
-loaded.then(() => { fit(); DO.home(); requestAnimationFrame(frame) }).catch(() => show(card('图片没加载出来', '<p>检查一下网络，再刷新试试。</p><a class="btn" href="../../index.html#games">返回主页</a>', '')))
+loaded.then(() => { fit(); DO.home(); requestAnimationFrame(frame) }, () => show(card('图片没加载出来', '<p>检查一下网络，再刷新试试。</p><button class="btn go" style="margin-bottom:12px" onclick="location.reload()">刷新</button><a class="btn" href="../../index.html#games">返回主页</a>', '')))

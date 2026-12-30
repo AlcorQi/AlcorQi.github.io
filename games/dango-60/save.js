@@ -12,7 +12,7 @@ export function load(text) {
   for (const k of ['coins', 'xp', 'plays', 'best']) f[k] = num(o[k], f[k]); f.lv = num(o.lv, 1, 1, LEVEL_MAX)
   if (Array.isArray(o.top)) f.top = o.top.filter(t => t && Number.isFinite(t.s)).slice(0, 10).map(t => ({ s: num(t.s, 0), d: String(t.d ?? '').slice(0, 10) })); if (Array.isArray(o.ghost)) f.ghost = o.ghost.slice(0, 120).map(v => num(v, 0))
   if (o.pets && typeof o.pets === 'object') for (const id in PETS) if (o.pets[id]) f.pets[id] = num(o.pets[id], 1, 1, PET_MAX); if (f.pets[o.pet]) f.pet = o.pet
-  if (Array.isArray(o.picked)) f.picked = o.picked.filter(k => Object.hasOwn(ITEMS, k)); STAGES.forEach((_, i) => { const n = num(o.stage?.[i], 0, 0, 3); if (n) f.stage[i] = n })
+  if (Array.isArray(o.picked)) f.picked = o.picked.filter(k => Object.keys(ITEMS).includes(k)); STAGES.forEach((_, i) => { const n = num(o.stage?.[i], 0, 0, 3); if (n) f.stage[i] = n })
   if (o.login) f.login = { last: String(o.login.last ?? '').slice(0, 10), streak: num(o.login.streak, 0) }
   if (o.tasks) { f.tasks = { day: String(o.tasks.day ?? '').slice(0, 10), now: {}, got: Array.isArray(o.tasks.got) ? o.tasks.got.filter(x => typeof x === 'string') : [] }; for (const t of DAILY) if (o.tasks.now?.[t.id]) f.tasks.now[t.id] = num(o.tasks.now[t.id], 0) }
   if (o.daily) f.daily = { day: String(o.daily.day ?? '').slice(0, 10), score: num(o.daily.score, 0), best: num(o.daily.best, 0) }

@@ -4,8 +4,13 @@ import { row, col } from './engine.js'
 export const NAMES = 'k0 h0 p0 f0 k1 h1 p1 f1 k2 h2 p2 f2 k3 h3 p3 f3 k4 h4 p4 f4 k5 h5 p5 f5 shift shell1 shell2 wind sand coin star egg1 egg2 cat rabbit frog panda fox penguin tiger dragon hint pin gift late easy'.split(' ')
 export const AT = Object.fromEntries(NAMES.map((n, i) => [n, i]))
 const CELL = 192, COLS = 8, TAU = Math.PI * 2
-const img = new Image(); img.src = './sprites.webp'
-export const loaded = img.decode ? img.decode().catch(() => new Promise((ok, no) => { if (img.complete && img.naturalWidth) ok(); else { img.onload = ok; img.onerror = no } })) : new Promise(ok => { img.onload = ok })
+const img = new Image()
+const get = src => new Promise((ok, no) => { img.onload = () => img.naturalWidth ? ok() : no(Error(src)); img.onerror = () => no(Error(src)); img.src = src })
+/** 先用 webp；读不出来换 png，页面上的小图跟着换 */
+export const loaded = get('./sprites.webp').catch(() => get('./sprites.png').then(() => document.documentElement.style.setProperty('--art', `url("${img.src}")`)))
+// 旧一点的手机浏览器没有 roundRect，自己补一个
+const proto = CanvasRenderingContext2D.prototype
+if (!proto.roundRect) proto.roundRect = function (x, y, w, h, r = 0) { if (w < 0) { x += w; w = -w } if (h < 0) { y += h; h = -h } r = Math.max(0, Math.min(r, w / 2, h / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath() }
 const ease = t => 1 - (1 - t) ** 3, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t
 const rnd = (a, b) => a + Math.random() * (b - a)
 
@@ -13,6 +18,7 @@ export class View {
   constructor(cv) { this.cv = cv; this.x = cv.getContext('2d'); this.fx = []; this.bits = []; this.shake = 0; this.t = 0; this.hot = 0; this.sel = -1; this.hint = null; this.cat = 0; this.atlas = img }
   /** 棋盘在画布里的位置，css 像素 */
   resize(w, h, bx, by, bs) {
+    if (!(bs > 20) || !img.naturalWidth) return
     const d = this.dpr = Math.min(2, window.devicePixelRatio || 1); if (this.cv.width !== Math.round(w * d) || this.cv.height !== Math.round(h * d)) { this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d) }
     const pad = bs * .035, s = (bs - pad * 2) / C; if (this.w === w && this.h === h && this.bx === bx + pad && this.by === by + pad && this.s === s) return
     Object.assign(this, { w, h, bx: bx + pad, by: by + pad, s, pad, bs })
