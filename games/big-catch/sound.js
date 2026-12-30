@@ -1,11 +1,24 @@
 // 声音全部现场合成。音效和音乐各有开关。
+// 总输出：音乐和音效都走这里。手机喇叭放不出低音，所以略收低音、提一点中音，最后限幅防破音
+const speakers = new WeakMap()
+function speaker(ctx) {
+  let input = speakers.get(ctx); if (input) return input
+  const low = ctx.createBiquadFilter(), mid = ctx.createBiquadFilter(), limit = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper()
+  low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = -4
+  mid.type = 'peaking'; mid.frequency.value = 2000; mid.Q.value = .5; mid.gain.value = 4
+  limit.threshold.value = -8; limit.knee.value = 4; limit.ratio.value = 20; limit.attack.value = .002; limit.release.value = .15
+  soft.curve = Float32Array.from({ length: 2049 }, (_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return Math.sign(x) * (a < .7 ? a : .7 + .25 * Math.tanh((a - .7) / .25)) })
+  low.connect(mid).connect(limit).connect(soft).connect(ctx.destination)
+  speakers.set(ctx, low); return low
+}
+const SFX = 1.8, MUSIC = 2
 let ctx, fx, mus, noise, wet, timer, sfxOn = true, musOn = true, mood = 'calm', bar = 0, nextAt = 0
 const now = () => ctx.currentTime
 export function start() {
   try {
     if (!ctx) {
-      ctx = new AudioContext(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -12; lim.connect(ctx.destination)
-      fx = ctx.createGain(); fx.gain.value = sfxOn ? .9 : 0; fx.connect(lim); mus = ctx.createGain(); mus.gain.value = musOn ? .5 : 0; mus.connect(lim)
+      ctx = new AudioContext(); const lim = speaker(ctx)
+      fx = ctx.createGain(); fx.gain.value = sfxOn ? SFX : 0; fx.connect(lim); mus = ctx.createGain(); mus.gain.value = musOn ? MUSIC : 0; mus.connect(lim)
       noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
       // 水里的回声
       wet = ctx.createDelay(1); wet.delayTime.value = .29; const fb = ctx.createGain(), lp = ctx.createBiquadFilter(), v = ctx.createGain(); fb.gain.value = .34; lp.frequency.value = 1500; v.gain.value = .3; wet.connect(lp).connect(fb).connect(wet); lp.connect(v).connect(mus)
@@ -14,8 +27,8 @@ export function start() {
     if (ctx.state === 'suspended') ctx.resume()
   } catch { ctx = null }
 }
-export const sfx = v => { sfxOn = v; if (ctx) fx.gain.setTargetAtTime(v ? .9 : 0, now(), .03) }
-export const musicOn = v => { musOn = v; if (ctx) mus.gain.setTargetAtTime(v ? .5 : 0, now(), .1) }
+export const sfx = v => { sfxOn = v; if (ctx) fx.gain.setTargetAtTime(v ? SFX : 0, now(), .03) }
+export const musicOn = v => { musOn = v; if (ctx) mus.gain.setTargetAtTime(v ? MUSIC : 0, now(), .1) }
 export const setMood = m => { mood = m }
 export const pause = v => { try { if (ctx) v ? ctx.suspend() : ctx.resume() } catch { /* 忽略 */ } }
 
@@ -71,7 +84,7 @@ function music() {
     const boss = mood === 'boss', fast = mood === 'tide', beat = 60 / (boss ? 138 : fast ? 126 : 104) / 2, C = boss ? DARK : CALM, c = C[bar % C.length], line = TUNE[bar % 8], verse = (bar >> 3) % 3
     for (let i = 0; i < 8; i++) {
       const t = nextAt + i * beat + (i % 2 && !boss ? beat * .12 : 0)
-      if (boss) { note(c[0] - 24, t, beat * .9, i % 2 ? .13 : .2, 'sawtooth'); if (i % 2 === 0) kick(t, .5); if (i === 2 || i === 6) drum(t, 1700, .13, .22, 'bandpass'); drum(t, 7000, .03, .05, 'highpass'); if ([0, 3, 6].includes(i)) for (const n of c.slice(1)) note(n, t, .22, .05, 'square', .004, .3); if (bar % 4 > 1) note(c[[3, 2, 1, 2, 3, 2, 1, 0][i]] + 12, t, .16, .055, 'square', .004, .4); continue }
+      if (boss) { note(c[0] - 24, t, beat * .9, i % 2 ? .08 : .12, 'sawtooth'); if (i % 2 === 0) kick(t, .34); if (i === 2 || i === 6) drum(t, 1700, .13, .22, 'bandpass'); drum(t, 7000, .03, .05, 'highpass'); if ([0, 3, 6].includes(i)) for (const n of c.slice(1)) note(n, t, .22, .085, 'square', .004, .3); if (bar % 4 > 1) note(c[[3, 2, 1, 2, 3, 2, 1, 0][i]] + 12, t, .16, .1, 'square', .004, .4); continue }
       if (i === 0 || i === 3 || i === 6) note(c[0] - 24 + (i === 6 ? 7 : 0), t, beat * 2.2, .22, 'triangle')
       mallet(c[[0, 2, 1, 3, 2, 1, 3, 2][i]], t, .075)
       if (line[i] && (verse || fast)) mallet(72 + line[i], t, verse === 2 || fast ? .15 : .12)

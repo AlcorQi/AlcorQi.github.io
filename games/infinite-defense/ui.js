@@ -5,7 +5,7 @@ import {foes,bosses,bossAt,reactions} from "./bestiary.js"
 import {challenge,challenges,dateSeed,rating,frostDuration,frostCooldown,practice,Run,types,pads,waveSize,kindAt,branches,perks,tiers} from './engine.js'
 import {slots,imported,snapshot,restore} from './save.js'
 import {renderer,icon,portrait,preview} from './art.js'
-import {jukebox} from './music.js'
+import {jukebox,speaker} from './music.js'
 const $=id=>document.getElementById(id)
 const draw=renderer($('map')),modal=$('modal')
 let slot=slots[0]
@@ -64,7 +64,7 @@ function accompany(){
   const choosing=modal.open&&(modal.className==='atlas'||modal.className==='confirm-map')
   const fighting=!choosing&&game.phase==='battle'
   const mood=!fighting?0:game.units.some(u=>u.kind===3)?2:1
-  music.update(tunes?(choosing?previewed:game.region)%5:null,mood,!modal.open?1:fighting||game.phase==='lost'?.45:.8)
+  music.update(tunes?(choosing?previewed:game.region)%5:null,mood,!modal.open?1:fighting||game.phase==='lost'?.6:.9)
  }catch{music=null}
 }
 setInterval(accompany,200)
@@ -73,9 +73,9 @@ function effect(start,end,duration=.12,shape='sine'){
  const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain()
  osc.type=shape;osc.frequency.setValueAtTime(start,t)
  osc.frequency.exponentialRampToValueAtTime(end,t+duration)
- gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.052,t+.006)
+ gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.16,t+.006)
  gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
- osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+duration)
+ osc.connect(gain).connect(speaker(audio));osc.start(t);osc.stop(t+duration)
 }
 const heard=new WeakSet()
 function shots(){

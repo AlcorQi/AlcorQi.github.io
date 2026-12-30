@@ -1,4 +1,17 @@
 // 全部声音由代码合成。没有声音也能玩：该知道的都有字幕或画面。
+// 总输出：音乐和音效都走这里。手机喇叭放不出低音，所以略收低音、提一点中音，最后限幅防破音
+const speakers = new WeakMap()
+function speaker(ctx) {
+  let input = speakers.get(ctx); if (input) return input
+  const low = ctx.createBiquadFilter(), mid = ctx.createBiquadFilter(), limit = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper()
+  low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = -4
+  mid.type = 'peaking'; mid.frequency.value = 2000; mid.Q.value = .5; mid.gain.value = 4
+  limit.threshold.value = -8; limit.knee.value = 4; limit.ratio.value = 20; limit.attack.value = .002; limit.release.value = .15
+  soft.curve = Float32Array.from({ length: 2049 }, (_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return Math.sign(x) * (a < .7 ? a : .7 + .25 * Math.tanh((a - .7) / .25)) })
+  low.connect(mid).connect(limit).connect(soft).connect(ctx.destination)
+  speakers.set(ctx, low); return low
+}
+const LOUD = 2.8
 let ctx, out, noise, hum, radio, dread, water, rain, on = true
 const now = () => ctx.currentTime
 
@@ -6,7 +19,7 @@ export function start() {
   try {
     if (!ctx) {
       ctx = new AudioContext()
-      out = ctx.createGain(); out.gain.value = on ? 1 : 0; out.connect(ctx.destination)
+      out = ctx.createGain(); out.gain.value = on ? LOUD : 0; out.connect(speaker(ctx))
       noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
       const d = noise.getChannelData(0)
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
@@ -26,7 +39,7 @@ function loop(type, freq, q, vol) {
   s.connect(f).connect(g).connect(out); s.start()
   return { f, g }
 }
-export function mute(v) { on = !v; if (ctx) out.gain.setTargetAtTime(on ? 1 : 0, now(), .05) }
+export function mute(v) { on = !v; if (ctx) out.gain.setTargetAtTime(on ? LOUD : 0, now(), .05) }
 export function pause(v) { try { if (ctx) v ? ctx.suspend() : ctx.resume() } catch { /* 忽略 */ } }
 
 function burst(freq, len, vol, type = 'bandpass', q = 1, wait = 0) {
@@ -47,8 +60,8 @@ const glass = () => { for (let i = 0; i < 4; i++) tone(2300 + Math.random() * 26
 
 export const play = {
   soft: () => burst(300, .06, .03, 'lowpass'),
-  step: () => burst(420, .08, .14, 'lowpass'),
-  run: () => burst(520, .09, .24, 'lowpass'),
+  step: () => { burst(420, .08, .14, 'lowpass'); burst(1500, .035, .1, 'bandpass', 1.5) },
+  run: () => { burst(520, .09, .24, 'lowpass'); burst(1700, .04, .16, 'bandpass', 1.5) },
   land: () => burst(260, .14, .32, 'lowpass'),
   drag: () => burst(620, .34, .1, 'bandpass', 2),
   glass: () => { burst(4200, .1, .13, 'highpass'); glass() },

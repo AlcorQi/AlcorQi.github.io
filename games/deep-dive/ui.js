@@ -22,7 +22,7 @@ function beep(freq, len = .12, to = freq, vol = .06, type = 'sine', wait = 0) {
     if (audio.state === 'suspended') audio.resume()
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait
     o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len)
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len)
+    g.gain.setValueAtTime(vol * 2.8, t); g.gain.exponentialRampToValueAtTime(.0001, t + len)
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len)
   } catch { /* 没有声音也能玩 */ }
 }

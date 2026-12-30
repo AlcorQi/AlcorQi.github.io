@@ -210,9 +210,22 @@ export function mixer(ctx,out=ctx.destination){
  room.buffer=samples(ctx).room;room.connect(master);master.connect(press).connect(out)
  return {master,room}
 }
-export const volume=.07
+// Shared output for music and effects: phone speakers lose bass, so trim lows, lift mids, then limit to avoid clipping.
+const speakers = new WeakMap()
+export function speaker(ctx) {
+  let input = speakers.get(ctx); if (input) return input
+  const low = ctx.createBiquadFilter(), mid = ctx.createBiquadFilter(), limit = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper()
+  low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = -4
+  mid.type = 'peaking'; mid.frequency.value = 2000; mid.Q.value = .5; mid.gain.value = 4
+  limit.threshold.value = -8; limit.knee.value = 4; limit.ratio.value = 20; limit.attack.value = .002; limit.release.value = .15
+  soft.curve = Float32Array.from({ length: 2049 }, (_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return Math.sign(x) * (a < .7 ? a : .7 + .25 * Math.tanh((a - .7) / .25)) })
+  low.connect(mid).connect(limit).connect(soft).connect(ctx.destination)
+  speakers.set(ctx, low); return low
+}
+export const volume=.5
 export function jukebox(ctx){
- const {master,room}=mixer(ctx)
+ const {master,room}=mixer(ctx,speaker(ctx))
+ master.gain.value=0
  const places={}
  let now=null,next=0,index=0,mood=-1,loud=-1
  function leave(){

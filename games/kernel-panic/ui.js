@@ -1,5 +1,5 @@
 import { Kernel, CELLS, SLOTS, UNLOCK, PENALTY, clock } from './engine.js'
-import { player } from './music.js'
+import { player, speaker } from './music.js'
 
 const $ = id => document.getElementById(id)
 const el = (tag, cls = '', html = '') => {
@@ -51,15 +51,15 @@ function beep(freq, len = .08, type = 'square', vol = .035, delay = 0) {
     if (audio.state === 'suspended') audio.resume()
     const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + delay
     o.type = type; o.frequency.value = freq
-    v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + len)
-    o.connect(v).connect(audio.destination); o.start(t); o.stop(t + len)
+    v.gain.setValueAtTime(vol * 2.5, t); v.gain.exponentialRampToValueAtTime(.0001, t + len)
+    o.connect(v).connect(speaker(audio)); o.start(t); o.stop(t + len)
   } catch { /* 没有音频设备也能玩 */ }
 }
 // 背景音乐：点过一次页面后开始，一直循环；暂停、结算时变轻，不会断
 let band
 function accompany() {
   if (audio?.state !== 'running' || !music && !band) return
-  try { band ??= player(audio); band.update(!music ? 0 : modal.open || !over.hidden ? .5 : 1) } catch { /* 没有音乐也能玩 */ }
+  try { band ??= player(audio); band.update(!music ? 0 : modal.open || !over.hidden ? .75 : 1) } catch { /* 没有音乐也能玩 */ }
 }
 setInterval(accompany, 200)
 document.addEventListener('click', () => {
