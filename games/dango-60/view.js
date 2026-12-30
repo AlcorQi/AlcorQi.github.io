@@ -24,7 +24,7 @@ export class View {
     Object.assign(this, { w, h, bx: bx + pad, by: by + pad, s, pad, bs })
     // 把图先缩到实际大小，每帧直接贴，省事也不糊
     const q = this.q = Math.max(16, Math.round(s * d * 1.12)), a = document.createElement('canvas'); a.width = q * COLS; a.height = q * Math.ceil(NAMES.length / COLS); const g = a.getContext('2d'); g.imageSmoothingQuality = 'high'; NAMES.forEach((_, i) => g.drawImage(img, i % COLS * CELL, (i / COLS | 0) * CELL, CELL, CELL, i % COLS * q, (i / COLS | 0) * q, q, q)); this.atlas = a
-    this.tray = this.drawTray(); this.halo = this.drawHalo(); this.dots = new Map()
+    this.tray = this.drawTray(); this.halo = this.drawHalo(); this.dots = new Map(); this.rings = { [PUFF]: this.drawRing(() => 46), [HOT]: this.drawRing(() => 16), [SHIFT]: this.drawRing(u => u * 360) }; this.beam = this.drawBeam()
   }
   layer(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w * this.dpr); c.height = Math.ceil(h * this.dpr); const g = c.getContext('2d'); g.scale(this.dpr, this.dpr); fn(g); return c }
   /** 竹蒸笼：竹片框、麻绳、笼布格子 */
@@ -41,6 +41,18 @@ export class View {
   }
   /** 开锅时蒸笼外面的火光，先画好，每帧只贴 */
   drawHalo() { const W = this.bs + this.m * 2, o = this.s * .8; return this.layer(W + o * 2, W + o * 2, g => { g.shadowColor = '#ff8a1e'; g.shadowBlur = o * .75 * this.dpr; g.fillStyle = '#ff9a2e'; g.beginPath(); g.roundRect(o, o, W, W, W * .08); g.fill(); g.fill() }) }
+  /** 特殊团子的光圈：一圈亮边加两道流光。hue 给出每个角度的颜色，变脸团子用整圈彩虹 */
+  drawRing(hue) {
+    const s = this.s, W = s * 1.4, n = 72, arc = (g, i, w, c) => { g.strokeStyle = c; g.lineWidth = s * w; g.beginPath(); g.arc(0, 0, s * .455, i / n * TAU, (i + 1.35) / n * TAU); g.stroke() }
+    return this.layer(W, W, g => {
+      g.translate(W / 2, W / 2)
+      for (const [w, a] of [[.24, .1], [.17, .16], [.11, .3]]) for (let i = 0; i < n; i++) arc(g, i, w, `hsla(${hue(i / n)},100%,60%,${a})`)
+      for (let i = 0; i < n; i++) arc(g, i, .06, `hsl(${hue(i / n)},100%,62%)`)
+      g.lineCap = 'round'; for (let i = 0; i < n; i++) { const u = i / n * 2 % 1; if (u > .3) arc(g, i, .015 + .06 * u, `rgba(255,255,255,${((u - .3) / .7) ** 1.6})`) }
+    })
+  }
+  /** 辣团子顺着要清的方向的一道光 */
+  drawBeam() { const s = this.s, W = s * 2.3, H = s * .8; return this.layer(W, H, g => { const q = g.createRadialGradient(0, 0, 0, 0, 0, W / 2); q.addColorStop(0, 'rgba(255,150,40,.95)'); q.addColorStop(.45, 'rgba(255,90,20,.6)'); q.addColorStop(1, 'rgba(255,60,10,0)'); g.translate(W / 2, H / 2); g.scale(1, H / W); g.fillStyle = q; g.fillRect(-W / 2, -W / 2, W, W) }) }
   dot(c) { let d = this.dots.get(c); if (!d) { d = this.layer(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64) }); this.dots.set(c, d) } return d }
   X(i) { return this.bx + (col(i) + .5) * this.s } Y(i) { return this.by + (row(i) + .5) * this.s }
   spr(n, x, y, size, a = 0, sx = 1, sy = 1) { const i = typeof n === 'number' ? n : AT[n], g = this.x, q = this.q; g.save(); g.translate(x, y); if (a) g.rotate(a); if (sx !== 1 || sy !== 1) g.scale(sx, sy); g.drawImage(this.atlas, i % COLS * q, (i / COLS | 0) * q, q, q, -size / 2, -size / 2, size, size); g.restore() }
@@ -83,6 +95,7 @@ export class View {
     for (let i = 0; i < N; i++) if (b.frost[i]) this.frost(i, b.frost[i])
     g.save(); g.beginPath(); g.roundRect(this.bx - this.pad, this.by - this.pad, this.bs, this.bs, this.bs * .06); g.clip()
     if (this.sel >= 0) { g.strokeStyle = '#fff'; g.lineWidth = s * .06; g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.roundRect(this.X(this.sel) - s * .46, this.Y(this.sel) - s * .46, s * .92, s * .92, s * .22); g.fill(); g.stroke() }
+    for (let i = 0; i < N; i++) { const p = b.g[i]; if (p?.s && p.st !== 2) this.aura(p, i) }
     for (let i = 0; i < N; i++) { const p = b.g[i]; if (p && p.st !== 2) this.piece(b, p, i) } for (let i = 0; i < N; i++) { const p = b.g[i]; if (p?.st === 2) this.piece(b, p, i) }
     if (b.cold > 0) { g.fillStyle = `rgba(180,230,255,${.22 * Math.min(1, b.cold)})`; g.fillRect(this.bx - this.pad, this.by - this.pad, this.bs, this.bs) }
     g.restore(); this.effects(dt)
@@ -100,9 +113,23 @@ export class View {
     const g = this.x, s = this.s, o = s * (.36 + .035 * Math.sin(this.t * 8)); g.save(); g.translate(x, y); if (dir === 'v') g.rotate(Math.PI / 2); g.lineJoin = 'round'
     for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * (o + s * .13), 0); g.lineTo(q * o, -s * .15); g.lineTo(q * o, s * .15); g.closePath(); g.lineWidth = s * .09; g.strokeStyle = '#8c1408'; g.stroke(); g.fillStyle = '#ffe14a'; g.fill() } g.restore()
   }
+  /** 这一格的团子现在画在哪：换位和下落时会偏开 */
+  at(p, i) { let x = this.X(i), y = this.Y(i); if (p.st === 1) { const u = p.t / p.T, e = u * u * (3 - 2 * u); x += p.ox * e * this.s; y += p.oy * e * this.s } else y -= p.dy * this.s; return [x, y] }
+  /** 特殊团子底下的光，画在所有团子下面，不会盖住旁边的 */
+  aura(p, i) {
+    const g = this.x, s = this.s, [x, y] = this.at(p, i), t = this.t + p.id * .37, beat = .5 + .5 * Math.sin(t * 5), c = p.s === HOT ? 'rgba(255,96,24,1)' : p.s === SHIFT ? `hsl(${(t * 90 | 0) % 12 * 30},100%,66%)` : 'rgba(255,205,70,1)'
+    if (p.s === HOT) { g.save(); g.translate(x, y); if (p.dir === 'v') g.rotate(Math.PI / 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6 + .3 * beat; g.drawImage(this.beam, -s * 1.15, -s * .4, s * 2.3, s * .8); g.restore() }
+    this.glow(x, y, s * (.86 + .1 * beat), c, .75 + .25 * beat)
+    const u = t * .8 % 1; g.globalAlpha = (1 - u) * .7; g.strokeStyle = p.s === HOT ? '#ff9a4a' : p.s === SHIFT ? '#fff' : '#ffe27a'; g.lineWidth = s * .05 * (1 - u) + .5; g.beginPath(); g.arc(x, y, s * (.44 + .26 * u), 0, TAU); g.stroke(); g.globalAlpha = 1
+  }
+  /** 套在特殊团子外面的光圈，一直转；再绕一颗小星光 */
+  ring(p, x, y, k) {
+    const g = this.x, s = this.s, t = this.t + p.id * .37, W = s * 1.4 * k; g.save(); g.translate(x, y); g.save(); g.rotate(t * (p.s === HOT ? 4.2 : 2.6)); g.drawImage(this.rings[p.s], -W / 2, -W / 2, W, W); g.restore()
+    const u = t * .7 % 1, a = Math.floor(t * .7) * 2.4 + p.id, r = s * .17 * Math.sin(u * Math.PI); g.translate(Math.cos(a) * s * .4, Math.sin(a) * s * .4); g.rotate(u); g.fillStyle = '#fff'; g.beginPath(); for (let n = 0; n < 8; n++) { const q = n % 2 ? r * .26 : r; g.lineTo(Math.cos(n * TAU / 8) * q, Math.sin(n * TAU / 8) * q) } g.fill(); g.restore()
+  }
   piece(b, p, i) {
-    const g = this.x, s = this.s; let x = this.X(i), y = this.Y(i), k = 1, a = 0, sx = 1, sy = 1, alpha = 1
-    if (p.st === 1) { const u = p.t / p.T, e = u * u * (3 - 2 * u); x += p.ox * e * s; y += p.oy * e * s; k = 1 + Math.sin(u * Math.PI) * .08 } else y -= p.dy * s
+    const g = this.x, s = this.s; let [x, y] = this.at(p, i), k = 1, a = 0, sx = 1, sy = 1, alpha = 1
+    if (p.st === 1) k = 1 + Math.sin(p.t / p.T * Math.PI) * .08
     if (p.land > 0) { const q = Math.sin(p.land * Math.PI) * .13; sx = 1 + q; sy = 1 - q; y += q * s * .4 }
     if (p.st === 2) { if (p.t > p.T) k = 1; else { const u = 1 - p.t / p.T; if (p.to >= 0) { x = lerp(x, this.X(p.to), ease(u)); y = lerp(y, this.Y(p.to), ease(u)); k = 1 - u * .5; alpha = 1 - u * u } else { k = u < .3 ? 1 + u * .6 : 1.18 * (1 - (u - .3) / .7); alpha = clamp((1 - u) * 3) } } }
     else if (p.st === 0 && !p.dy) {
@@ -113,9 +140,9 @@ export class View {
     }
     const blink = (this.t * .55 + p.id * .618) % 1 < .035, n = p.shell ? 'shell' + p.shell : p.s === SHIFT ? 'shift' : p.k < 0 ? 'shift' : (p.s === PUFF ? 'p' : p.s === HOT ? 'f' : p.st === 2 || blink || this.sel === i ? 'h' : 'k') + p.k
     if (p.st !== 2) { g.globalAlpha = .3; g.fillStyle = '#06262c'; g.beginPath(); g.ellipse(x, y + s * .37, s * .33 * k, s * .09 * k, 0, 0, TAU); g.fill() }
-    if (p.s === HOT) this.glow(x, y, s * .75, 'rgba(255,90,20,.9)', .45 + .15 * Math.sin(this.t * 10)); else if (p.s && p.st !== 2) this.glow(x, y, s * .72, 'rgba(255,240,180,.9)', .32 + .12 * Math.sin(this.t * 5))
     g.globalAlpha = alpha; this.spr(n, x, y, s * 1.02 * k, a, sx, sy); g.globalAlpha = 1
     if (p.st === 2) return
+    if (p.s) this.ring(p, x, y, k)
     if (p.s === HOT) this.arrows(x, y, p.dir)
     if (p.lock) { g.save(); g.lineCap = 'round'; for (const [c, w] of [['#a8590c', .085], ['#ffc54a', .055], ['#fff0b8', .015]]) { g.strokeStyle = c; g.lineWidth = s * w; for (const q of [-1, 1]) for (const o of [-.17, .17]) { g.beginPath(); g.moveTo(x - s * .42, y + q * (s * .3) + o * s); g.quadraticCurveTo(x, y + o * s * 1.5, x + s * .42, y - q * s * .3 + o * s); g.stroke() } } g.restore() }
     if (p.clock) { this.glow(x + s * .27, y + s * .24, s * .34, '#9ff2ff', .7); this.spr('sand', x + s * .27, y + s * .24, s * .5, Math.sin(this.t * 4) * .2) }
