@@ -1,5 +1,5 @@
 // 规则：不碰画面，node 里也能跑。坐标 x 向右、y 向下，单位和 900 高的画面对应。
-import { FISH, COMMON, SPECIAL, GOLDEN, GUNS, FIRE, SHOT, BOUNCE, SPLASH, LASER, BEAT, START, REFILL, SEAS, STARS, TASKS } from './data.js'
+import { FISH, COMMON, SPECIAL, GOLDEN, GUNS, FIRE, SHOT, BOUNCE, SPLASH, LASER, ICE, SKILLS, SHED, BEAT, START, REFILL, SEAS, STARS, TASKS } from './data.js'
 
 const TAU = Math.PI * 2
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
@@ -22,14 +22,14 @@ export class Path {
   }
 }
 
-export const fresh = () => ({ coins: START, guns: 1, gun: 0, book: {}, task: 0, done: 0, energy: 0, total: 0, bosses: 0, best: 0 })
+export const fresh = () => ({ coins: START, guns: 1, gun: 0, book: {}, task: 0, done: 0, energy: 0, skill: 0, total: 0, bosses: 0, best: 0 })
 /** 存档可能是旧的、坏的，逐项收拾好 */
 export function tidy(s) {
   const d = fresh(), n = (v, a, lo = 0, hi = 1e12) => Number.isFinite(v) ? clamp(Math.floor(v), lo, hi) : a
   if (!s || typeof s !== 'object') return d
   const guns = n(s.guns, 1, 1, GUNS.length), book = {}
   for (const k in FISH) if (Number.isFinite(s.book?.[k]) && s.book[k] > 0) book[k] = Math.floor(s.book[k])
-  return { coins: n(s.coins, d.coins), guns, gun: n(s.gun, 0, 0, guns - 1), book, task: n(s.task, 0), done: n(s.done, 0), energy: Number.isFinite(s.energy) ? clamp(s.energy) : 0, total: n(s.total, 0), bosses: n(s.bosses, 0), best: n(s.best, 0) }
+  return { coins: n(s.coins, d.coins), guns, gun: n(s.gun, 0, 0, guns - 1), book, task: n(s.task, 0), done: n(s.done, 0), energy: Number.isFinite(s.energy) ? clamp(s.energy) : 0, skill: n(s.skill, 0, 0, SKILLS.length - 1), total: n(s.total, 0), bosses: n(s.bosses, 0), best: n(s.best, 0) }
 }
 
 export class Game {
@@ -40,7 +40,7 @@ export class Game {
     this.cool = 0; this.aim = [w / 2, h / 3]; this.angle = -Math.PI / 2; this.freeze = 0; this.beam = 0; this.ink = 0; this.next = .2; this.refill = 0; this.queue = []; this.spent = 0; this.won = 0; this.from = {}
     for (let i = 0; i < 5; i++) this.spawn(true)
   }
-  get save() { const { coins, guns, gun, book, task, done, energy, total, bosses, best } = this; return { coins, guns, gun, book, task, done, energy, total, bosses, best } }
+  get save() { const { coins, guns, gun, book, task, done, energy, skill, total, bosses, best } = this; return { coins, guns, gun, book, task, done, energy, skill, total, bosses, best } }
   get muzzle() { return [this.w / 2, this.h - 46] }
   get power() { return GUNS[this.gun] }
   get boss() { return this.fish.find(f => f.boss) }
@@ -51,7 +51,7 @@ export class Game {
   resize(w, h) { this.w = w; this.h = h }
 
   // —— 放鱼 ——
-  weight(k) { const f = FISH[k], d = f.rank - (this.guns - 1) * .98; return f.base * (Math.exp(-d * d / (d > 0 ? 1.7 : 7)) + (f.rank < 1.2 ? .26 : 0)) }
+  weight(k) { const f = FISH[k], d = f.rank - (this.guns - 1) * .98; return (this.mission.k === k ? 2.5 : 1) * f.base * (Math.exp(-d * d / (d > 0 ? 1.7 : 7)) + (f.rank < 1.2 ? .26 : .1)) }   // 最后一项保底：再大的鱼，第一门炮时也偶尔会来
   pick(pool = COMMON, weigh = k => this.weight(k)) {
     let sum = 0; const w = pool.map(k => sum += weigh(k)), r = this.rng() * sum
     return pool[w.findIndex(v => v >= r)] ?? pool[0]
@@ -72,14 +72,14 @@ export class Game {
     return new Path([a, y0], [a + (b - a) * .33, y0 + (y1 - y0) * .33 + k * this.rand(-210, 210)], [a + (b - a) * .67, y0 + (y1 - y0) * .67 + k * this.rand(-210, 210)], [b, y1])
   }
   spawn(early) {
-    const special = !early && this.rng() < .085 && !this.fish.some(f => FISH[f.k].special), k = special ? this.pick(SPECIAL, () => 1) : this.pick(), K = FISH[k]
+    const special = !early && this.rng() < .1 && !this.fish.some(f => FISH[f.k].special), k = special ? this.pick(SPECIAL, () => 1) : this.pick(), K = FISH[k]
     if (K.len > 280 && this.fish.filter(f => f.len > 280).length > 3) return
     const [lo, hi] = K.group ?? [1, 1], n = this.int(lo, hi), path = this.route(K.len), start = early ? path.len * this.rand(.25, .7) : 0, wide = Math.sqrt(n) * K.len * .42
     for (let i = 0; i < n; i++) this.add(k, path, { s: start, lag: n > 1 ? this.rand(0, wide * 2.2) : 0, off: n > 1 ? this.rand(-wide, wide) : 0, plain: early })
   }
   /** 鱼潮的队形：每条鱼在队里的前后（lag）和左右（off） */
   formation(i) {
-    const small = this.pick(COMMON.slice(0, 4)), top = Math.min(6.5, this.guns - 1), big = this.pick(COMMON.filter(k => FISH[k].rank <= top + 1.3 && FISH[k].rank >= top - 1.2)), S = FISH[small], B = FISH[big]
+    const small = this.pick(COMMON.filter(k => FISH[k].group[1] >= 4 && FISH[k].len < 125)), top = Math.min(6.5, this.guns - 1), big = this.pick(COMMON.filter(k => FISH[k].rank <= top + 1.3 && FISH[k].rank >= top - 1.2)), S = FISH[small], B = FISH[big]
     const { w, h } = this, mid = h * .42, v = 128, l = i % 2 === 0
     const line = (y, left) => { const a = left ? -120 : w + 120; return new Path([a, y], [a + (w / 2 - a) * .66, y], [a + (w / 2 - a) * 1.34, y], [w - a, y]) }
     const put = (k, p, lag, off) => this.add(k, p, { lag, off, v, s: 0, tide: true, plain: this.rng() < .5 })
@@ -174,19 +174,20 @@ export class Game {
     this.bullets = this.bullets.filter(b => !b.dead)
   }
   net(x, y, main, gun) {
-    const g = GUNS[gun], caught = []; this.emit('net', { x, y, r: g.net, gun }); this.energy = Math.min(1, this.energy + 1 / LASER.shots)
-    if (this.energy === 1 && !this.ready) { this.ready = true; this.emit('ready') }
+    const g = GUNS[gun], caught = []; this.emit('net', { x, y, r: g.net, gun }); this.charge(1 / LASER.shots)
     for (const f of [...this.fish]) if (!f.gone && (f === main || this.touch(f, x, y, g.net * .82))) this.hurt(f, f === main ? g.cost : g.cost * SPLASH, caught)
     this.settle(caught, x, y)
   }
+  charge(v) { if (this.beam > 0) return; this.energy = Math.min(1, this.energy + v); if (this.energy > .9999) { this.energy = 1; if (!this.ready) { this.ready = true; this.emit('ready') } } }
   hurt(f, d, caught, flash = 1) {
     if (f.gone) return
-    if (f.boss) { if (f.leave || f.age < 1) return; d *= f.wide ? 1.35 : .7 }
+    if (f.boss) { if (f.leave || f.age < 1) return; d *= f.wide ? 1.35 : .7 } else if (this.freeze > 0) d *= ICE.more
     f.hp -= d; f.flash = Math.max(f.flash, flash); f.puff = 1
     if (f.boss) {
       while (f.chunk > 0 && f.hp <= f.max * f.chunk / 10) { f.chunk--; const v = Math.round(f.max * .065); this.earn(v, 'boss'); this.emit('chunk', { x: f.x, y: f.y, value: v }) }
       const third = f.hp < f.max * .33 ? 2 : f.hp < f.max * .66 ? 1 : 0; if (third > f.inked && f.hp > 0) { f.inked = third; this.ink = 4.5; this.emit('ink', { x: f.x, y: f.y }) }
     }
+    if (!f.boss && f.max >= SHED.hp && f.hp > 0) { let sum = 0; while ((f.shed ?? 0) < 3 && f.hp <= f.max * (3 - (f.shed ?? 0)) / 4) { f.shed = (f.shed ?? 0) + 1; f.full ??= f.value; const v = Math.round(f.full * SHED.part); f.value -= v; sum += v } if (sum) { this.earn(sum, 'shed'); this.emit('shed', { x: f.x, y: f.y, value: sum }) } }
     if (f.hp <= 1e-6) { f.gone = true; caught.push(f) }
   }
   /** 结算一网：条数越多，加成越高；特殊的鱼接着生效 */
@@ -199,7 +200,7 @@ export class Game {
     }
     this.best = Math.max(this.best, n)
     if (n > 2) { this.emit('multi', { n, value: sum, x, y }); this.progress('multi', n) }
-    for (const f of caught) { const s = FISH[f.k].special; if (s) { this.progress('special'); this[{ bomb: 'blast', bolt: 'shock', freeze: 'chill' }[s]](f, chain) } }
+    for (const f of caught) { const s = FISH[f.k].special; if (s) { this.progress('special'); this[{ bomb: 'blast', bolt: 'shock', freeze: 'chill', bounty: 'spill', charge: 'boost' }[s]](f, chain) } }
   }
   earn(v, by = 'gift') { this.coins += v; this.won += v; this.from[by] = (this.from[by] ?? 0) + v }
   count(k) {
@@ -219,9 +220,17 @@ export class Game {
     }
     this.emit('bolt', { line }); this.settle(c, p.x, p.y, chain + 1, 'special')
   }
-  chill(f) { this.freeze = 5; this.emit('freeze', { x: f.x, y: f.y }) }
+  spill(f) { const value = 20 + this.power.cost * 12; this.earn(value, 'special'); this.emit('spill', { x: f.x, y: f.y, value }) }
+  boost(f) { this.charge(.5); this.emit('boost', { x: f.x, y: f.y }) }
+  chill(f) { this.freeze = Math.max(this.freeze, 5); this.emit('freeze', { x: f.x, y: f.y }) }
 
-  // —— 激光 ——
+  // —— 技能：激光、全场冰冻，共用一格能量 ——
+  swapSkill() { this.skill = (this.skill + 1) % SKILLS.length; return this.skill }
+  cast() { return this.skill ? this.ice() : this.laser() }
+  ice() {
+    if (this.energy < 1 || this.beam > 0) return false
+    this.energy = 0; this.ready = false; this.freeze = Math.max(this.freeze, ICE.time); this.emit('freeze', { x: this.w / 2, y: this.h / 2, all: true }); this.progress('laser'); return true
+  }
   laser() {
     if (this.energy < 1 || this.beam > 0) return false
     this.energy = 0; this.ready = false; this.beam = LASER.time; this.beamed = []; this.emit('laser'); this.progress('laser'); return true
@@ -248,7 +257,7 @@ export class Game {
   get mission() {
     if (this.task < TASKS.length) return TASKS[this.task]
     // 做完了就一直有新的：轮着来，不会重复同一种
-    const pool = COMMON.slice(0, 12), k = pool[(this.task * 5) % 12], K = FISH[k], n = clamp(Math.round(500 / K.value), 3, 60); return { type: 'fish', k, n, pay: Math.round(n * K.value * .8), text: `捕到 ${n} 条${K.name}` }
+    const k = COMMON[(this.task * 5) % COMMON.length], K = FISH[k], n = clamp(Math.round(500 / K.value), 3, 60); return { type: 'fish', k, n, pay: Math.round(n * K.value * .8), text: `捕到 ${n} 条${K.name}` }
   }
   /** 目前做到多少 */
   get step() { const m = this.mission; return m.type === 'gun' ? this.guns : this.done }

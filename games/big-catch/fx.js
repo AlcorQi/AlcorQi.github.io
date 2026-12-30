@@ -20,15 +20,20 @@ export class Fx {
     else if (e.type === 'net') { this.nets.push({ ...e, age: 0, rot: R(0, 1), col: c }); this.part(CELL.ring, e.x, e.y, { s: e.r * .8, grow: e.r * 5, life: .3, col: c, a: .7 }); this.burst(e.x, e.y, 5, 240, { s: 16, col: c, life: .35 }); this.burst(e.x, e.y, 3, 120, { cell: CELL.bubble, s: 18, life: .8, add: .4 }); play.net() }
     else if (e.type === 'bounce') { this.part(CELL.glow, e.x, e.y, { s: 60, life: .18, col: c }); play.bounce() }
     else if (e.type === 'catch') {
-      const f = e.fish, big = f.value >= 60 || f.gold || f.boss; this.dying.push({ f, age: 0, dur: f.boss ? 1.7 : .42 + Math.min(.3, f.len / 1500), dir: Math.random() < .5 ? -1 : 1, value: e.value })
+      const f = e.fish, big = f.max >= 50 || f.gold || f.boss; this.dying.push({ f, age: 0, dur: f.boss ? 1.7 : .42 + Math.min(.3, f.len / 1500), dir: Math.random() < .5 ? -1 : 1, value: e.value })
       if (!f.boss) { this.pay(e.value, f.x, f.y, clamp(Math.round(2 + Math.sqrt(e.value) * 1.1), 1, 22)); this.num(e.value, f.x, f.y - 14, clamp(26 + Math.sqrt(e.value) * 2.6, 28, 74), f.gold ? [1, .95, .5] : GOLD); play.coin(e.value) } else { this.shake = 1; play.bomb() }
       if (big) { this.part(CELL.star, f.x, f.y, { s: f.len * 1.1, col: GOLD, life: .5, vr: 2 }); this.burst(f.x, f.y, 16, 420, { cell: CELL.star, s: 34, col: GOLD, life: .8 }); this.shake = Math.max(this.shake, .35); if (!f.boss) play.big() }
     }
     else if (e.type === 'multi') play.multi(e.n)
+    else if (e.type === 'spill') { this.pay(e.value, e.x, e.y, 30); this.num(e.value, e.x, e.y - 90, 60); this.part(CELL.glow, e.x, e.y, { s: 420, life: .5, col: GOLD }); this.burst(e.x, e.y, 26, 640, { cell: CELL.star, s: 42, col: GOLD, life: .9, vr: 2 }); this.shake = Math.max(this.shake, .4); play.big(); play.coin(99) }
+    else if (e.type === 'shed') { this.pay(e.value, e.x, e.y, clamp(Math.round(2 + Math.sqrt(e.value) * .8), 3, 12)); this.num(e.value, e.x, e.y - 40, clamp(24 + Math.sqrt(e.value) * 2, 28, 50)); play.coin(e.value) }
     else if (e.type === 'chunk') { this.pay(e.value, e.x + R(-90, 90), e.y + R(-70, 70), 12); this.num(e.value, e.x, e.y - 120, 52); this.shake = Math.max(this.shake, .5); this.burst(e.x, e.y, 14, 520, { cell: CELL.star, s: 40, col: GOLD, life: .7 }); play.coin(99) }
     else if (e.type === 'bomb') { this.shake = 1; this.white = .3; for (const [s, k, col] of [[200, 1700, [1, .55, .2]], [120, 1300, [1, .85, .5]]]) this.part(CELL.ring, e.x, e.y, { s, grow: k, life: .45, col }); this.part(CELL.glow, e.x, e.y, { s: 760, life: .4, col: [1, .6, .25] }); this.burst(e.x, e.y, 26, 720, { s: 60, col: [1, .5, .15], life: .6 }); this.burst(e.x, e.y, 16, 300, { cell: CELL.smoke, s: 170, col: [.13, .09, .1], life: 1.1, add: 0, a: .7, grow: 90 }); play.bomb() }
     else if (e.type === 'bolt') { this.bolts.push({ line: e.line, age: 0 }); this.white = .12; for (const [x, y] of e.line) { this.part(CELL.glow, x, y, { s: 210, col: [.75, .9, 1], life: .45 }); this.burst(x, y, 6, 330, { s: 20, col: [1, .95, .5], life: .4 }) } play.bolt() }
-    else if (e.type === 'freeze') { this.white = .22; this.part(CELL.ring, e.x, e.y, { s: 100, grow: 3200, life: .7, col: ICE }); this.burst(e.x, e.y, 22, 620, { cell: CELL.snow, s: 52, col: ICE, life: 1.3, vr: 2 }); play.freeze() }
+    else if (e.type === 'boost') { this.part(CELL.ring, e.x, e.y, { s: 90, grow: 1300, life: .5, col: [.5, .95, 1] }); this.part(CELL.glow, e.x, e.y, { s: 420, life: .5, col: [.5, .9, 1] }); this.burst(e.x, e.y, 24, 620, { cell: CELL.star, s: 40, col: [.6, .97, 1], life: .9, vr: 2 }); play.star() }
+    else if (e.type === 'freeze') {
+      if (e.all) { this.white = .5; this.shake = .5; for (let i = 0; i < 46; i++) this.part(CELL.snow, R(0, g.w), R(0, g.h), { s: R(26, 74), col: ICE, life: R(1, 2.4), vr: R(-2, 2), vy: R(10, 60) }) }
+      this.white = .22; this.part(CELL.ring, e.x, e.y, { s: 100, grow: 3200, life: .7, col: ICE }); this.burst(e.x, e.y, 22, 620, { cell: CELL.snow, s: 52, col: ICE, life: 1.3, vr: 2 }); play.freeze() }
     else if (e.type === 'warn') { this.wave = { age: 0, dir: Math.random() < .5 ? 1 : -1, sea: e.sea }; play.wave() }
     else if (e.type === 'alarm') play.alarm()
     else if (e.type === 'boss' || e.type === 'open') play.roar()
@@ -57,6 +62,9 @@ export class Fx {
       if (f.k === 'bomb') { const x = f.x - cs * f.len * .06, y = f.y - f.len * .36; S(CELL.star, x, y, 34 + R(0, 26), 34 + R(0, 26), R(0, 3), [1, .75, .3], 1) }
       if (f.k === 'eel' && Math.random() < .3) this.part(CELL.star, f.x + cs * R(-.4, .4) * f.len, f.y + sn * R(-.4, .4) * f.len + R(-9, 9), { s: 30, life: .16, col: [1, .95, .5] })
       if (f.k === 'frost' && Math.random() < .14) this.part(CELL.snow, f.x + R(-30, 30), f.y + R(-30, 30), { s: 20, life: .8, col: ICE, vy: 20, vr: 1 })
+      if (f.k === 'chest' && Math.random() < .12) this.part(CELL.star, f.x + R(-.35, .35) * f.len, f.y + R(-.3, .3) * f.len, { s: 28, life: .5, col: GOLD, vr: 2 })
+      if (f.k === 'spark') S(CELL.glow, f.x, f.y, f.len * 1.7, f.len * 1.7, 0, [.4, .85, 1], .4 + .15 * Math.sin(this.t * 6 + f.wob), 1, -40)
+      if (this.ice > .5 && Math.random() < .05) this.part(CELL.snow, f.x + R(-.4, .4) * f.len, f.y + R(-.2, .2) * f.len, { s: 24, life: .8, col: ICE, vy: 24, vr: 1 })
       if (f.gold && Math.random() < .16) this.part(CELL.star, f.x + R(-.4, .4) * f.len, f.y + R(-.3, .3) * f.len, { s: 26, life: .5, col: GOLD, vr: 2 })
       // 大鱼受了伤：头上一条细血条，看得出还差多少
       if (!f.boss && f.max > 24 && f.hp < f.max) { const W = clamp(f.len * .5, 60, 170), q = f.hp / f.max, y = f.y - f.len * f.fat * .5 - 26; S(CELL.beam, f.x, y, W + 10, 26, 0, [0, .07, .12], .75, 0); S(CELL.beam, f.x - W * (1 - q) / 2, y, W * q, 17, 0, q < .35 ? [1, .35, .25] : [.55, 1, .6], 1, 0) }

@@ -63,6 +63,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pips{padding:max(2px,4*var(--u)) max(6px,10*var(--u));border-radius:99px;background:#02202fb8;display:flex;gap:max(2px,4*var(--u))}
 #pips i{width:max(5px,9*var(--u));height:max(5px,9*var(--u));border-radius:50%;background:#02202fcc;box-shadow:inset 0 0 0 1px #9fd8eb88}
 #pips i.has{background:#7fbdd3}#pips i.on{background:#ffd34d;box-shadow:0 0 7px #ffd34d}
+#auto{position:absolute;left:calc(var(--l) + max(12px,26*var(--u)));bottom:calc(var(--b) + max(12px,24*var(--u)));width:max(70px,122*var(--u));height:max(70px,122*var(--u));padding:0;border-radius:50%;background:none}
+.auto{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 7px #0008);transition:transform .1s}
+.auto .lit{opacity:0;transition:opacity .2s}.auto .tag{fill:#3f6f87}.auto .turn,.auto .shells{opacity:.72}
+.auto .turn{transform-origin:60px 60px}
+#auto.on .lit,#auto.on .turn,#auto.on .shells{opacity:1}#auto.on .tag{fill:#f07a1a}
+#auto.on .turn{animation:spin 2.4s linear infinite}
+#auto.on .sh{animation:blip .6s infinite linear}
+@keyframes blip{0%,45%{opacity:1}60%,90%{opacity:.35}}
+#auto:active .auto{transform:scale(.92)}
 #laser{--e:0;position:absolute;right:calc(var(--r) + max(12px,26*var(--u)));bottom:calc(var(--b) + max(12px,24*var(--u)));width:max(82px,142*var(--u));height:max(82px,142*var(--u));padding:0;border-radius:50%;background:none}
 .orb{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 7px #0008)}
 .orb .fill{transform:translateY(calc((1 - var(--e))*92px));transition:transform .3s}
@@ -72,8 +81,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .orb .b{animation:rise 2.4s infinite ease-in}
 @keyframes rise{0%{transform:translateY(24px);opacity:0}40%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 .orb .mark{opacity:.78;transition:opacity .2s}
-#laser.on .hot{opacity:1;transition:opacity .4s}
-#laser.on .mark{opacity:1;filter:drop-shadow(0 0 4px #fff8)}
+#swap{position:absolute;right:calc(var(--r) + max(104px,182*var(--u)));bottom:calc(var(--b) + max(12px,26*var(--u)));width:max(46px,72*var(--u));height:max(46px,72*var(--u));padding:0;border-radius:50%;background:none;filter:drop-shadow(0 3px 5px #0007)}
+#swap svg{transition:transform .25s}#swap:active svg{transform:rotate(180deg) scale(.92)}
+.orb .frost,.orb .cold{opacity:0}
+#laser.ice .beam{opacity:0}#laser.ice .cold{opacity:.8}#laser.ice.on .cold{opacity:1;filter:drop-shadow(0 0 4px #fff8)}
+#laser.ice.on .hot{opacity:0}#laser.ice.on .frost{opacity:1;transition:opacity .4s}#laser.ice .rays path{fill:#a6ecff}
+#laser.on:not(.ice) .hot{opacity:1;transition:opacity .4s}
+#laser.on:not(.ice) .beam{opacity:1;filter:drop-shadow(0 0 4px #fff8)}
 #laser.on .rays{opacity:.85;transform-origin:60px 60px;animation:spin 7s linear infinite}
 #laser.on .orb{animation:beat .7s infinite alternate ease-in-out}
 @keyframes spin{to{transform:rotate(360deg)}}
