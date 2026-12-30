@@ -526,6 +526,7 @@ function pause(){
  save()
  show('已暂停','第 '+game.wave+' 波 · 已击败 '+game.kills+' 名敌人')
  resume('继续游戏')
+ window.gameScreen?.addLeave(modal)
  preferences(modal)
  breakdown(game)
  button(modal,'切换全屏',full)

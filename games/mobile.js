@@ -78,7 +78,24 @@
     button.onclick = () => body.classList.contains('expanded') ? toggle() : enter(true)
     host.append(button)
   }
-  window.gameScreen = { toggle, addLandscapeButton }
+  // 弹窗打开时，左上角的返回链接还看得见却被盖住。点到它的位置就照样返回
+  document.addEventListener('click', e => {
+    const dialog = e.target
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return
+    const box = dialog.getBoundingClientRect(), hit = (r, pad) => e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad
+    if (hit(box, 0)) return
+    const back = document.querySelector('header a[href$="index.html#games"]')
+    if (back?.offsetParent && hit(back.getBoundingClientRect(), 6)) location.href = back.href
+  })
+  // 在弹窗末尾放一个返回主页的按钮
+  function addLeave(host) {
+    const link = document.createElement('a')
+    link.className = 'leave'
+    link.href = '../../index.html#games'
+    link.textContent = '‹ 返回作品集'
+    host.append(link)
+  }
+  window.gameScreen = { toggle, addLandscapeButton, addLeave }
   portrait.addEventListener('change', () => notice.remove())
   if (mobile && portrait.matches && ['home-for-dinner', 'zombie-vs-plant'].includes(game)) {
     const guide = document.createElement('dialog')

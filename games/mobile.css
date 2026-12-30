@@ -1,4 +1,7 @@
 .touch-help { display:none }
+/* 弹窗里的返回按钮 */
+dialog a.leave { display:flex!important; box-sizing:border-box; width:100%; min-height:44px; margin-top:10px; align-items:center; justify-content:center; border:1px solid currentColor; border-radius:10px; color:inherit; font-size:15px; text-decoration:none; opacity:.85 }
+[data-game="kernel-panic"] dialog a.leave { margin-top:0; border-radius:0 }
 body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
 @media (any-pointer:coarse), (max-width:900px) {
   :root { --left:env(safe-area-inset-left,0px); --right:env(safe-area-inset-right,0px); --bottom:env(safe-area-inset-bottom,0px); --top:env(safe-area-inset-top,0px) }
@@ -12,7 +15,10 @@ body[data-game] button.screen-toggle, .case-nav, #helm { display:none }
   button, canvas, #helm { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none }
   button { touch-action:manipulation }
   body:not([data-game="home-for-dinner"]) { padding-inline:max(6px,var(--left)) max(6px,var(--right)); padding-top:max(5px,var(--top)); padding-bottom:max(6px,var(--bottom)) }
-  body.expanded header a, body.expanded .subtitle { display:none }
+  body.expanded .subtitle { display:none }
+  /* 返回主页：手指点得准，至少 44 像素高 */
+  body[data-game] a[href$="index.html#games"]:not(.round) { display:inline-flex; align-items:center; min-height:44px; padding:0 10px!important; touch-action:manipulation; white-space:nowrap; flex:none }
+  body[data-game] #panel a[href$="index.html#games"] { padding:0 14px!important; border:1px solid #e9dfc040; text-decoration:none }
   body.expanded { overscroll-behavior:none }
   body.expanded header { margin-block:0 4px }
   [data-game="home-for-dinner"] button.screen-toggle {

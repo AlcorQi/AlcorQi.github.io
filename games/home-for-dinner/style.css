@@ -23,7 +23,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lamp); outline-
 #panel .small { font-size: 14px; color: var(--dim) }
 #panel nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px }
 #panel .main { background: var(--lamp); border-color: var(--lamp); color: #1d1406 } #panel .main:hover { background: #ffd68a }
-#panel a { color: var(--dim); font-size: 15px; padding: 8px 0 }
+#panel a { color: var(--dim); font-size: 15px; padding: 8px 10px; align-self: center }
 #panel.end { align-items: center; text-align: center; background: #030506; animation: come 2.4s ease both }
 #panel.end nav { justify-content: center }
 @keyframes come { from { opacity: 0 } }

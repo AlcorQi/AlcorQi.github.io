@@ -121,7 +121,7 @@ function show(html, buttons, end = false) {
   panel.className = end ? 'end' : ''
   panel.innerHTML = html + '<nav></nav>'
   buttons.forEach(([text, act, main]) => { const b = document.createElement('button'); b.textContent = text; if (main) b.className = 'main'; b.onclick = act; panel.lastElementChild.append(b) })
-  panel.insertAdjacentHTML('beforeend', '<a href="../../index.html#games">‹ 返回作品集</a>')
+  panel.querySelector('nav').insertAdjacentHTML('beforeend', '<a href="../../index.html#games">‹ 返回作品集</a>')
   panel.querySelector('.main')?.focus({ preventScroll: true })
   $('menu').hidden = true; $('touch').hidden = true
   release()

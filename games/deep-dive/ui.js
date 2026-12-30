@@ -113,6 +113,7 @@ function show(title, body, buttons) {
     modal.lastElementChild.append(b)
   }
   release()
+  if (title === '休息一下' || title === '怎么玩') window.gameScreen?.addLeave(modal)
   if (!modal.open) modal.showModal()
   modal.querySelector('.main')?.focus({ preventScroll: true })
 }
