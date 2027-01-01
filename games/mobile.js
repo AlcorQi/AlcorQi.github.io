@@ -9,6 +9,7 @@
   notice.className = 'screen-notice'
   notice.setAttribute('role', 'status')
   const mobile = matchMedia('(any-pointer: coarse)').matches || new URLSearchParams(location.search).has('touch')
+  const autoWide = mobile && game === 'home-for-dinner'
   const portrait = matchMedia('(orientation: portrait)')
   let timer, lockRequested = false
   function message(text) {
@@ -50,7 +51,7 @@
       }
     }
     refresh()
-    if (!landscape || !portrait.matches) return
+    if (!landscape || (!portrait.matches && !autoWide)) return
     if (native() && screen.orientation?.lock) {
       lockRequested = true
       try {
@@ -58,7 +59,7 @@
         return
       } catch { lockRequested = false }
     }
-    if (portrait.matches) message('请关闭系统竖屏锁定，再把手机横过来')
+    if (!autoWide && portrait.matches) message('请关闭系统竖屏锁定，再把手机横过来')
   }
   async function toggle() {
     notice.remove()
@@ -66,7 +67,7 @@
       try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document) } catch {}
     } else if (body.classList.contains('immersive')) {
       body.classList.remove('immersive')
-    } else return enter()
+    } else return enter(autoWide)
     refresh()
   }
   function addLandscapeButton(host) {
@@ -98,19 +99,18 @@
   }
   window.gameScreen = { toggle, addLandscapeButton, addLeave }
   portrait.addEventListener('change', () => notice.remove())
-  if (mobile && portrait.matches && ['home-for-dinner', 'zombie-vs-plant'].includes(game)) {
+  if (mobile && portrait.matches && game === 'zombie-vs-plant') {
     const guide = document.createElement('dialog')
     guide.className = 'turn-guide'
     guide.setAttribute('aria-labelledby', 'turn-heading')
-    const dinner = game === 'home-for-dinner'
     guide.innerHTML = `
       <svg width="92" height="78" viewBox="0 0 92 78" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
         <path d="M20 28a27 27 0 0 1 44-14m-1-9 2 11-11-1"/>
         <g class="turn-device"><rect x="16" y="30" width="60" height="34" rx="7"/><path d="M69 43v8M26 47h10m-5-5v10"/><circle cx="53" cy="50" r="1.5"/><circle cx="59" cy="44" r="1.5"/></g>
       </svg>
-      <small>${dinner ? '回家吃饭' : '僵尸大战植物'}</small>
+      <small>僵尸大战植物</small>
       <h2 id="turn-heading">横过手机，体验更佳</h2>
-      <p>${dinner ? '左手控制摇杆，右手抓、蹲、跳。' : '左手控制方向，右手点按啃咬。'}<br>横屏可以看清两侧的场景。</p>
+      <p>左手控制方向，右手点按啃咬。<br>横屏可以看清两侧的场景。</p>
       <button type="button">全屏开始</button><button type="button">继续竖屏</button>`
     body.append(guide)
     const [start, skip] = guide.querySelectorAll('button')

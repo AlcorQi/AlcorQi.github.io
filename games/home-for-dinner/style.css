@@ -41,3 +41,29 @@ body.touching #radio { bottom: auto; top: 26% } body.touching #hint { bottom: au
 /* 顶楼：她的脸在画面上半边，字都放到最底下 */
 body.home #hint, body.home #radio { bottom: 4%; top: auto }
 @media (orientation: portrait) { body.home.touching #hint, body.home.touching #radio { bottom: auto; top: 9% } }
+
+/* 竖屏设备顺时针旋转画面，浏览器旋转到横屏时移除该布局。 */
+body.sideways {
+  position: fixed; top: 0; left: 100%;
+  width: 100vh; width: 100dvh; height: 100vw;
+  transform-origin: 0 0; transform: rotate(90deg);
+  --left: env(safe-area-inset-top, 0px);
+  --right: env(safe-area-inset-bottom, 0px);
+  --top: env(safe-area-inset-right, 0px);
+  --bottom: env(safe-area-inset-left, 0px);
+}
+body.sideways #menu { top: max(12px,var(--top)); right: max(14px,var(--right)) }
+body.sideways #panel:not(:empty) {
+  padding: 12px max(68px,var(--right)) 12px max(32px,calc(var(--left) + 14px));
+  gap: 6px; font-size: 14px; justify-content: flex-start;
+  background: linear-gradient(90deg,#060a0bf2,#060a0bb0 46%,#060a0b20);
+}
+body.sideways #panel > :first-child { margin-top: auto }
+body.sideways #panel > :last-child { margin-bottom: auto }
+body.sideways #panel h1 { font-size: clamp(36px,12vw,56px); line-height: 1.1 }
+body.sideways #panel h2 { font-size: 26px }
+body.sideways #panel p { line-height: 1.45 }
+body.sideways #panel button { padding: 6px 14px; min-height: 44px; font-size: 15px }
+body.sideways.touching #radio { top: 20% }
+body.sideways.touching #hint { top: 32% }
+body.sideways.home.touching #hint, body.sideways.home.touching #radio { top: auto; bottom: 4% }

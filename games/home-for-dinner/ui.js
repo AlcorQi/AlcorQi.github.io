@@ -69,7 +69,22 @@ addEventListener('keydown', e => {
 })
 addEventListener('keyup', e => { keys.delete(KEY[e.code]); keys.delete(KEY3[e.code]) })
 addEventListener('blur', release)
+// 竖屏锁定时旋转整个游戏。浏览器真正横屏后恢复原生坐标。
+const portrait = matchMedia('(orientation: portrait)')
+function layout() {
+  release()
+  document.body.classList.toggle('sideways', portrait.matches &&
+    (previewTouch || matchMedia('(any-pointer: coarse)').matches))
+}
+if (portrait.addEventListener) portrait.addEventListener('change', layout)
+else portrait.addListener(layout)
 screen.orientation?.addEventListener('change', release)
+function padPoint(e) {
+  const bounds = $('touch').getBoundingClientRect()
+  return document.body.classList.contains('sideways')
+    ? { x: e.clientY - bounds.top, y: bounds.right - e.clientX }
+    : { x: e.clientX - bounds.left, y: e.clientY - bounds.top }
+}
 function setTouch(v) { touching = v; $('touch').hidden = !(v && state.mode === 'play'); document.body.classList.toggle('touching', v) }
 function resetStick() {
   $('stick').style.removeProperty('left')
@@ -77,26 +92,28 @@ function resetStick() {
   $('stick').classList.remove('running')
 }
 let stick = null
+layout()
 for (const v of [view, view3]) {
 v.addEventListener('pointerdown', e => {
   if ((e.pointerType === 'mouse' && !previewTouch) || state.mode !== 'play') return
   setTouch(true)
-  if (e.clientX < innerWidth * .55 && !stick) {
-    const pad = $('stick'), r = pad.getBoundingClientRect()
-    const x = r.left + r.width / 2, y = r.top + r.height / 2
-    const anchored = Math.hypot(x - e.clientX, y - e.clientY) <= r.width / 2
-    stick = { id: e.pointerId, x: anchored ? x : e.clientX, y: anchored ? y : e.clientY }
-    pad.style.left = (stick.x - pad.offsetParent.getBoundingClientRect().left - r.width / 2) + 'px'
-    pad.style.top = (stick.y - r.height / 2) + 'px'
+  const point = padPoint(e)
+  if (point.x < $('touch').clientWidth * .55 && !stick) {
+    const pad = $('stick'), radius = pad.offsetWidth / 2
+    const x = pad.offsetLeft + radius, y = pad.offsetTop + radius
+    const anchored = Math.hypot(x - point.x, y - point.y) <= radius
+    stick = { id: e.pointerId, x: anchored ? x : point.x, y: anchored ? y : point.y }
+    pad.style.left = (stick.x - radius) + 'px'
+    pad.style.top = (stick.y - radius) + 'px'
     moveStick(e)
     try { v.setPointerCapture(e.pointerId) } catch { /* 忽略 */ } }
 })
 v.addEventListener('pointermove', moveStick)
 function moveStick(e) {
   if (stick?.id !== e.pointerId) return
-  const dx = e.clientX - stick.x
+  const point = padPoint(e), dx = point.x - stick.x
   if (level3) {
-    const dy = e.clientY - stick.y, d = Math.hypot(dx, dy), m = Math.min(1, 44 / (d || 1))
+    const dy = point.y - stick.y, d = Math.hypot(dx, dy), m = Math.min(1, 44 / (d || 1))
     touch.x = d < 12 ? 0 : dx / d; touch.up = d < 12 ? 0 : -dy / d; touch.run = d > 46; $('stick').classList.toggle('running', touch.run)
     $('stick').firstElementChild.style.transform = `translate(${dx * m}px,${dy * m}px)`
     return
@@ -150,7 +167,7 @@ function spawn(at, storey = state.floor.floor) { state.floor = FLOORS[storey].ma
 function pause() {
   if (state.mode !== 'play' || state.floor.done) return
   state.mode = 'pause'; sound.pause(true)
-  show(`<h2>暂停</h2><p class="small">${level3 ? 'WASD 或方向键走，Shift 跑，空格跳，C 蹲，E 抓。' : '左右走，Shift 跑，空格跳，↓ 蹲，E 抓。'}<br>${FLOORS[state.floor.floor].rule}</p>`, [['继续', resume, true], ['从上一处重来', () => { resume(); spawn(state.floor.at) }], soundButton(), ['回到标题', () => { sound.pause(false); spawn(level2 || level3 ? mem.at : 0); title() }]])
+  show(`<h2>暂停</h2><p class="small">${touching ? '左手拖动摇杆，拖远一点就跑。右手按住抓，点蹲或跳。' : level3 ? 'WASD 或方向键走，Shift 跑，空格跳，C 蹲，E 抓。' : '左右走，Shift 跑，空格跳，↓ 蹲，E 抓。'}<br>${FLOORS[state.floor.floor].rule}</p>`, [['继续', resume, true], ['从上一处重来', () => { resume(); spawn(state.floor.at) }], soundButton(), ['回到标题', () => { sound.pause(false); spawn(level2 || level3 ? mem.at : 0); title() }]])
 }
 function resume() { state.mode = 'play'; panel.innerHTML = ''; $('menu').hidden = false; setTouch(touching); sound.pause(false); last = performance.now() }
 $('menu').onclick = pause
